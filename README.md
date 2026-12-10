@@ -1,25 +1,29 @@
 # GRC Atlas
 
-GRC Atlas is a local workspace for cybersecurity governance, risk, and compliance.
+Local cybersecurity governance, risk, and compliance workspace. One SQLite catalog backs a typed Node API and a React UI for controls, assessments, vendors, remediations, and AI-assisted policy drafts that stay draft-only until a human approves them.
 
-- Phase 1: scaffold, framework catalogs, and control library
-- Phase 2: assessments, evidence, stale-control flags, and audit CSV export
-- Phase 3: vendor records, weighted questionnaire scoring/tiering, diligence notes, renewals
-- Phase 4: remediation tracker with status history, overdue highlighting, and an overview dashboard
+Design notes and trade-offs are in [NOTES.md](NOTES.md).
 
-The catalog is a local SQLite file. Nothing in this app calls a network service at runtime.
+| Phase | What it adds |
+| --- | --- |
+| 1 | Scaffold, NIST CSF 2.0 / CIS Controls v8 catalogs, control library with cross-framework mappings |
+| 2 | Assessments, evidence records, stale-control flags, audit CSV export |
+| 3 | Vendor risk: questionnaire scoring, tiers, diligence notes, renewals |
+| 4 | Remediation tracker with status history, overdue flags, overview dashboard |
+| 5 | Gemini-backed policy drafting with local fallback and human-approval guardrail |
 
 ## Setup
 
-Requires Node.js 22.13 or newer (`node:sqlite` ships with that runtime) and Python 3.
+Requires Node.js 22.13+ (`node:sqlite`) and Python 3.
 
 ```bash
 npm install
+cp .env.example .env   # optional; leave GEMINI_API_KEY empty for local drafts
 npm run db:seed
 npm run dev
 ```
 
-`npm run dev` prints a local URL, usually http://localhost:5173/. The seed script deletes `data/grc-atlas.sqlite` and rebuilds it. That file stays on this machine and is not committed.
+`npm run dev` serves the UI (usually http://localhost:5173/). The seed script rebuilds `data/grc-atlas.sqlite` on this machine; that file is not committed.
 
 ```bash
 npm test
@@ -31,13 +35,28 @@ npm run build
 | Page | What it does |
 | --- | --- |
 | Dashboard | Counts controls by status, open/overdue remediations, vendors by tier, and stale controls. |
-| Controls | Lists the library by NIST CSF 2.0 function or by CIS Controls v8 control, with mappings and stale flags. |
+| Controls | Lists the library by NIST CSF 2.0 function or CIS Controls v8 control, with mappings and stale flags. |
 | Control detail | Shows mappings plus assessment and evidence CRUD. |
-| Remediations | Tracks assessment findings as remediation items with severity, owner, due date, overdue flags, and full status history. |
+| Remediations | Tracks findings with severity, owner, due date, overdue flags, and full status history. |
 | Vendors | Lists third parties with renewal dates and low/medium/high risk tiers. |
 | Vendor detail | Runs the security questionnaire and stores diligence notes. |
+| Policies | Drafts a policy from a topic, audience, and linked controls; human review approves or rejects. |
 | Catalog | Browses the loaded CSF 2.0 core and CIS Controls v8 short titles. |
 | Audit CSV | Downloads control status plus an evidence index from `/api/export/audit.csv`. |
+
+## Policy assistant
+
+`POST /api/policies/draft` always inserts `status = draft`. Callers cannot pass an approved status through the AI path. Approval and rejection happen only through `POST /api/policies/:id/review` with a human `reviewedBy`.
+
+Drafting uses Gemini when `GEMINI_API_KEY` is set and `GRC_POLICY_PROVIDER` is `auto`. Otherwise (or when Gemini fails) the deterministic local template in `server/policy.ts` writes the body. Tests force `GRC_POLICY_PROVIDER=local` so the suite stays offline.
+
+| Route | Response |
+| --- | --- |
+| `GET /api/policies` | Policy list with draft/approved/rejected stats |
+| `POST /api/policies/draft` | Create a draft (Gemini or local fallback) |
+| `GET /api/policies/:id` | One policy with linked controls |
+| `POST /api/policies/:id/review` | Human approve or reject |
+| `DELETE /api/policies/:id` | Delete a policy |
 
 ## Catalogs
 
@@ -45,7 +64,7 @@ npm run build
 | --- | --- |
 | `scripts/load_nist_csf.py` | NIST CSF 2.0 functions, categories, and subcategory outcomes from `scripts/sources/nist_csf_2_0_core.txt`. |
 | `scripts/load_cis_v8.py` | CIS Controls v8 control and safeguard short titles from `scripts/sources/cis_controls_v8_titles.txt`. |
-| `scripts/seed_frameworks.py` | Writes SQLite from those catalogs plus `control_library.json`, `phase2_records.json`, `vendors.json`, and `remediations.json`. |
+| `scripts/seed_frameworks.py` | Writes SQLite from those catalogs plus `control_library.json`, `phase2_records.json`, `vendors.json`, `remediations.json`, and `policies.json`. |
 
 ## Architecture
 
@@ -59,6 +78,7 @@ server/grcApi.ts
 server/api.ts            controls, assessments, evidence
 server/vendors.ts        vendor risk
 server/remediations.ts   remediations + dashboard
+server/policy.ts         Gemini / local draft + human review
         │
         ▼
 data/grc-atlas.sqlite

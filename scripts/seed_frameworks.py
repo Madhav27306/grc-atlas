@@ -18,6 +18,8 @@ EVIDENCE_TYPES = {"file", "link"}
 VENDOR_STATUSES = {"active", "under_review", "exiting", "inactive"}
 REMEDIATION_SEVERITIES = {"critical", "high", "medium", "low"}
 REMEDIATION_STATUSES = {"open", "in_progress", "blocked", "resolved", "accepted"}
+POLICY_STATUSES = {"draft", "approved", "rejected"}
+POLICY_SOURCES = {"gemini", "local_fallback"}
 
 
 def load_library(path: Path) -> list[dict[str, object]]:
@@ -51,6 +53,52 @@ def load_remediations(path: Path) -> list[dict[str, object]]:
     if not isinstance(remediations, list) or len(remediations) == 0:
         raise ValueError("remediations seed is empty")
     return remediations
+
+
+def load_policies(path: Path) -> list[dict[str, object]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    policies = payload.get("policies")
+    if not isinstance(policies, list) or len(policies) == 0:
+        raise ValueError("policies seed is empty")
+    return policies
+
+
+def local_policy_body(topic: str, audience: str, control_lines: list[str]) -> str:
+    audience_text = audience or "All workforce members and contractors"
+    requirements = "\n".join(control_lines) if control_lines else (
+        "- Align requirements with the active control library during review."
+    )
+    return "\n".join(
+        [
+            f"# {topic} Policy",
+            "",
+            "Status: DRAFT — requires human approval before publication.",
+            "",
+            "## 1. Purpose",
+            f"This draft defines expectations for {topic.lower()} so the organization can operate consistently and show due care.",
+            "",
+            "## 2. Scope",
+            f"This draft applies to {audience_text}.",
+            "",
+            "## 3. Roles",
+            "- Policy owner: accountable for accuracy and annual review.",
+            "- Control owners: map day-to-day procedures to the requirements below.",
+            "- Workforce: follow the approved policy once a human reviewer publishes it.",
+            "",
+            "## 4. Requirements",
+            "Requirements are grounded in the linked GRC Atlas controls:",
+            requirements,
+            "",
+            "## 5. Exceptions",
+            "Exceptions require written approval, an expiry date, and a compensating control.",
+            "",
+            "## 6. Review",
+            "Review at least annually, after a material incident, or when linked controls change status.",
+            "",
+            "## Guardrail",
+            "This text was produced by the local fallback drafter. It is not an approved policy.",
+        ]
+    )
 
 
 def require_iso_date(value: str, label: str) -> str:
@@ -87,6 +135,7 @@ def seed() -> None:
     reviews = vendors_payload["reviews"]
     notes = vendors_payload["notes"]
     remediations = load_remediations(SOURCE / "remediations.json")
+    policies = load_policies(SOURCE / "policies.json")
     assert isinstance(questions, list) and isinstance(vendors, list)
     assert isinstance(reviews, list) and isinstance(notes, list)
 
@@ -404,6 +453,85 @@ def seed() -> None:
             if previous_status != status:
                 raise ValueError(f"{code} final history status does not match current status")
 
+        policy_control_count = 0
+        for policy in policies:
+            if not isinstance(policy, dict):
+                raise ValueError("policy must be an object")
+            title = str(policy["title"]).strip()
+            topic = str(policy["topic"]).strip()
+            audience = str(policy.get("audience", "")).strip()
+            status = str(policy["status"])
+            source = str(policy["source"])
+            model = str(policy.get("model", "")).strip()
+            created_on = require_iso_date(str(policy["createdOn"]), f"{title} created date")
+            created_by = str(policy["createdBy"]).strip()
+            control_codes = policy.get("controlCodes", [])
+            if status not in POLICY_STATUSES:
+                raise ValueError(f"policy {title} has unknown status")
+            if source not in POLICY_SOURCES:
+                raise ValueError(f"policy {title} has unknown source")
+            if title == "" or topic == "" or created_by == "":
+                raise ValueError(f"policy {title or topic} is incomplete")
+            if not isinstance(control_codes, list):
+                raise ValueError(f"policy {title} controlCodes must be a list")
+            for code in control_codes:
+                if str(code) not in seen_controls:
+                    raise ValueError(f"policy {title} references unknown control {code}")
+
+            control_titles = []
+            for code in control_codes:
+                row = connection.execute("SELECT title FROM controls WHERE code = ?", (str(code),)).fetchone()
+                control_titles.append(f"- {code}: {row[0]}")
+            body = local_policy_body(topic, audience, control_titles)
+            if status == "approved":
+                body = body.replace(
+                    "Status: DRAFT — requires human approval before publication.",
+                    "Status: APPROVED — human review completed.",
+                )
+
+            reviewed_on = policy.get("reviewedOn")
+            reviewed_by = policy.get("reviewedBy")
+            review_note = str(policy.get("reviewNote", "")).strip()
+            if status == "draft":
+                reviewed_on_value = None
+                reviewed_by_value = None
+            else:
+                if not isinstance(reviewed_on, str) or not isinstance(reviewed_by, str):
+                    raise ValueError(f"policy {title} needs reviewedOn and reviewedBy")
+                reviewed_on_value = require_iso_date(reviewed_on, f"{title} reviewed date")
+                reviewed_by_value = reviewed_by.strip()
+                if reviewed_by_value == "":
+                    raise ValueError(f"policy {title} needs reviewedBy")
+
+            cursor = connection.execute(
+                """
+                INSERT INTO policies
+                  (title, topic, audience, body, status, source, model, created_on, created_by, reviewed_on, reviewed_by, review_note)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    title,
+                    topic,
+                    audience,
+                    body,
+                    status,
+                    source,
+                    model,
+                    created_on,
+                    created_by,
+                    reviewed_on_value,
+                    reviewed_by_value,
+                    review_note,
+                ),
+            )
+            policy_id = cursor.lastrowid
+            for code in control_codes:
+                connection.execute(
+                    "INSERT INTO policy_controls (policy_id, control_code) VALUES (?, ?)",
+                    (policy_id, str(code)),
+                )
+                policy_control_count += 1
+
         connection.commit()
         counts = connection.execute(
             """
@@ -423,7 +551,9 @@ def seed() -> None:
               (SELECT COUNT(*) FROM vendor_review_answers),
               (SELECT COUNT(*) FROM due_diligence_notes),
               (SELECT COUNT(*) FROM remediations),
-              (SELECT COUNT(*) FROM remediation_status_history)
+              (SELECT COUNT(*) FROM remediation_status_history),
+              (SELECT COUNT(*) FROM policies),
+              (SELECT COUNT(*) FROM policy_controls)
             """
         ).fetchone()
     finally:
@@ -446,6 +576,8 @@ def seed() -> None:
         len(notes),
         len(remediations),
         history_count,
+        len(policies),
+        policy_control_count,
     )
     if counts != expected:
         raise SystemExit(f"unexpected row counts: {counts} expected {expected}")
@@ -458,6 +590,7 @@ def seed() -> None:
     print(f"Seeded vendor questionnaire: {counts[9]} questions")
     print(f"Seeded vendors: {counts[10]} vendors, {counts[11]} reviews, {counts[13]} notes")
     print(f"Seeded remediations: {counts[14]} items, {counts[15]} status history rows")
+    print(f"Seeded policies: {counts[16]} drafts/reviews, {counts[17]} control links")
     print(f"Database: {DB_PATH.relative_to(ROOT)}")
 
 

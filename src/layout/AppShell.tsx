@@ -11,6 +11,7 @@ const links = [
   { to: '/controls', label: 'Controls' },
   { to: '/remediations', label: 'Remediations' },
   { to: '/vendors', label: 'Vendors' },
+  { to: '/policies', label: 'Policies' },
   { to: '/catalog', label: 'Catalog' },
 ]
 

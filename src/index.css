@@ -641,6 +641,63 @@ button.danger {
   margin-top: 8px;
 }
 
+.policy-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 16px;
+}
+
+.policy-row {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  text-align: left;
+}
+
+.policy-row-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.status-policy-draft {
+  background: #ffedd5;
+  color: var(--review);
+}
+
+.status-policy-approved {
+  background: #dcfce7;
+  color: var(--ok);
+}
+
+.status-policy-rejected {
+  background: #fee2e2;
+  color: var(--warn);
+}
+
+.policy-body {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  white-space: pre-wrap;
+  font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow: auto;
+}
+
+code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9em;
+}
+
 .group {
   padding-top: 8px;
 }
@@ -892,7 +949,8 @@ button.danger {
   .facts-four,
   .pair,
   .record-form,
-  .dashboard-grid {
+  .dashboard-grid,
+  .policy-layout {
     grid-template-columns: 1fr;
   }
 

@@ -4,6 +4,7 @@ import { CatalogPage } from './pages/CatalogPage.tsx'
 import { ControlDetailPage } from './pages/ControlDetailPage.tsx'
 import { ControlListPage } from './pages/ControlListPage.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
+import { PolicyAssistantPage } from './pages/PolicyAssistantPage.tsx'
 import { RemediationDetailPage } from './pages/RemediationDetailPage.tsx'
 import { RemediationListPage } from './pages/RemediationListPage.tsx'
 import { VendorDetailPage } from './pages/VendorDetailPage.tsx'
@@ -49,6 +50,11 @@ const router = createBrowserRouter([
         path: 'vendors/:code',
         element: <VendorDetailPage />,
         handle: { eyebrow: 'Third parties', title: 'Vendor detail' },
+      },
+      {
+        path: 'policies',
+        element: <PolicyAssistantPage />,
+        handle: { eyebrow: 'Governance', title: 'Policy assistant' },
       },
       {
         path: 'catalog',

@@ -1,0 +1,29 @@
+{
+  "policies": [
+    {
+      "title": "Access Control Policy",
+      "topic": "Access Control",
+      "audience": "All workforce members with system accounts",
+      "createdOn": "2026-11-01",
+      "createdBy": "Local fallback seed",
+      "status": "draft",
+      "source": "local_fallback",
+      "model": "local-template-v1",
+      "controlCodes": ["CTL-007", "CTL-008"]
+    },
+    {
+      "title": "Incident Response Policy",
+      "topic": "Incident Response",
+      "audience": "Security Engineering and on-call responders",
+      "createdOn": "2026-10-15",
+      "createdBy": "Local fallback seed",
+      "status": "approved",
+      "source": "local_fallback",
+      "model": "local-template-v1",
+      "controlCodes": ["CTL-020"],
+      "reviewedOn": "2026-10-20",
+      "reviewedBy": "GRC Lead",
+      "reviewNote": "Approved after tabletop review."
+    }
+  ]
+}

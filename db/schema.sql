@@ -1,4 +1,5 @@
--- GRC Atlas phase 1–4. Local SQLite catalog, control library, assessments, evidence, vendor risk, and remediations.
+-- GRC Atlas phase 1–5. Local SQLite catalog, control library, assessments, evidence, vendor risk,
+-- remediations, and AI policy drafts (draft-only until a human approves).
 -- NIST rows hold public-domain CSF 2.0 identifiers and short outcomes.
 -- CIS rows hold short titles plus original Atlas summaries, not the publication's descriptions.
 
@@ -155,3 +156,25 @@ CREATE TABLE remediation_status_history (
 );
 
 CREATE INDEX remediation_status_history_code_idx ON remediation_status_history (remediation_code);
+
+CREATE TABLE policies (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  audience TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('draft', 'approved', 'rejected')),
+  source TEXT NOT NULL CHECK (source IN ('gemini', 'local_fallback')),
+  model TEXT NOT NULL DEFAULT '',
+  created_on TEXT NOT NULL CHECK (created_on GLOB '????-??-??'),
+  created_by TEXT NOT NULL,
+  reviewed_on TEXT CHECK (reviewed_on IS NULL OR reviewed_on GLOB '????-??-??'),
+  reviewed_by TEXT,
+  review_note TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE policy_controls (
+  policy_id INTEGER NOT NULL REFERENCES policies (id) ON DELETE CASCADE,
+  control_code TEXT NOT NULL REFERENCES controls (code),
+  PRIMARY KEY (policy_id, control_code)
+);

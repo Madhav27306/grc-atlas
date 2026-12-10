@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Local secrets. Copy .env.example to .env when using Gemini.
+.env
+.env.*.local
+
 # Local SQLite catalog. Rebuild with npm run db:seed.
 data/
 

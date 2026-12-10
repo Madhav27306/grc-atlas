@@ -426,6 +426,76 @@ export function remediationStatusLabel(status: RemediationStatus): string {
   }
 }
 
+export const POLICY_STATUSES = ['draft', 'approved', 'rejected'] as const
+
+export type PolicyStatus = (typeof POLICY_STATUSES)[number]
+
+export const POLICY_SOURCES = ['gemini', 'local_fallback'] as const
+
+export type PolicySource = (typeof POLICY_SOURCES)[number]
+
+export type PolicyControlRef = {
+  code: string
+  title: string
+}
+
+export type PolicyDraft = {
+  id: number
+  title: string
+  topic: string
+  audience: string
+  body: string
+  status: PolicyStatus
+  source: PolicySource
+  model: string
+  createdOn: string
+  createdBy: string
+  reviewedOn: string | null
+  reviewedBy: string | null
+  reviewNote: string
+  controls: PolicyControlRef[]
+  /** True until a human approves or rejects. AI output may only create drafts. */
+  requiresHumanApproval: boolean
+}
+
+export type PolicyListResult = {
+  stats: {
+    total: number
+    draft: number
+    approved: number
+    rejected: number
+  }
+  policies: PolicyDraft[]
+}
+
+export function isPolicyStatus(value: unknown): value is PolicyStatus {
+  return typeof value === 'string' && (POLICY_STATUSES as readonly string[]).includes(value)
+}
+
+export function isPolicySource(value: unknown): value is PolicySource {
+  return typeof value === 'string' && (POLICY_SOURCES as readonly string[]).includes(value)
+}
+
+export function policyStatusLabel(status: PolicyStatus): string {
+  switch (status) {
+    case 'draft':
+      return 'Draft'
+    case 'approved':
+      return 'Approved'
+    case 'rejected':
+      return 'Rejected'
+  }
+}
+
+export function policySourceLabel(source: PolicySource): string {
+  switch (source) {
+    case 'gemini':
+      return 'Gemini'
+    case 'local_fallback':
+      return 'Local fallback'
+  }
+}
+
 const FUNCTION_ORDER = ['GV', 'ID', 'PR', 'DE', 'RS', 'RC'] as const
 
 export type ControlGroup = {

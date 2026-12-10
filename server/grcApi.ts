@@ -15,6 +15,7 @@ import {
   updateEvidence,
   type ApiResult,
 } from './api.ts'
+import { deletePolicy, draftPolicy, getPolicy, listPolicies, reviewPolicy } from './policy.ts'
 import {
   changeRemediationStatus,
   createRemediation,
@@ -98,6 +99,8 @@ async function route(req: IncomingMessage, url: URL): Promise<RouteResult> {
   const note = /^\/api\/notes\/(\d+)$/.exec(url.pathname)
   const remediation = /^\/api\/remediations\/([A-Za-z0-9-]+)$/.exec(url.pathname)
   const remediationStatus = /^\/api\/remediations\/([A-Za-z0-9-]+)\/status$/.exec(url.pathname)
+  const policy = /^\/api\/policies\/(\d+)$/.exec(url.pathname)
+  const policyReview = /^\/api\/policies\/(\d+)\/review$/.exec(url.pathname)
 
   if (method === 'GET' && url.pathname === '/api/controls') return listControls(url.searchParams.get('framework'))
   if (method === 'GET' && control?.[1]) return getControl(control[1])
@@ -151,6 +154,12 @@ async function route(req: IncomingMessage, url: URL): Promise<RouteResult> {
     return changeRemediationStatus(remediationStatus[1], await readBody(req))
   }
   if (method === 'DELETE' && remediation?.[1]) return deleteRemediation(remediation[1])
+
+  if (method === 'GET' && url.pathname === '/api/policies') return listPolicies()
+  if (method === 'POST' && url.pathname === '/api/policies/draft') return draftPolicy(await readBody(req))
+  if (method === 'GET' && policy?.[1]) return getPolicy(Number(policy[1]))
+  if (method === 'POST' && policyReview?.[1]) return reviewPolicy(Number(policyReview[1]), await readBody(req))
+  if (method === 'DELETE' && policy?.[1]) return deletePolicy(Number(policy[1]))
 
   if (method === 'GET') return { ok: false, status: 404, error: 'Unknown catalog endpoint.' }
   if (['POST', 'PUT', 'DELETE'].includes(method)) {
