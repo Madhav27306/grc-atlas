@@ -1,0 +1,479 @@
+{
+  "controls": [
+    {
+      "code": "CTL-001",
+      "title": "Enterprise asset inventory",
+      "summary": "Hardware the organization manages is listed with an owner and reviewed so unknown devices stand out.",
+      "owner": "IT Operations",
+      "status": "implemented",
+      "reviewDue": "2027-06-15",
+      "mappings": [
+        {
+          "csf": "ID.AM-01",
+          "cis": "1.1",
+          "note": "A maintained hardware inventory is how the asset-management outcome is met in day-to-day operations."
+        }
+      ]
+    },
+    {
+      "code": "CTL-002",
+      "title": "Unauthorized asset response",
+      "summary": "Devices that show up without approval are quarantined or removed on a set schedule.",
+      "owner": "IT Operations",
+      "status": "in_progress",
+      "reviewDue": "2027-02-01",
+      "mappings": [
+        {
+          "csf": "ID.AM-01",
+          "cis": "1.2",
+          "note": "The inventory outcome includes acting on assets that were never approved to connect."
+        }
+      ]
+    },
+    {
+      "code": "CTL-003",
+      "title": "Software inventory",
+      "summary": "Installed software is listed with a business purpose so unknown titles can be questioned.",
+      "owner": "IT Operations",
+      "status": "implemented",
+      "reviewDue": "2027-06-15",
+      "mappings": [
+        {
+          "csf": "ID.AM-02",
+          "cis": "2.1",
+          "note": "A software inventory is the operational list behind the software-and-systems outcome."
+        }
+      ]
+    },
+    {
+      "code": "CTL-004",
+      "title": "Supported software only",
+      "summary": "Software the vendor no longer supports is replaced, or it stays only under a written exception.",
+      "owner": "IT Operations",
+      "status": "needs_review",
+      "reviewDue": "2026-11-01",
+      "mappings": [
+        {
+          "csf": "PR.PS-02",
+          "cis": "2.2",
+          "note": "Keeping software supported is the platform-maintenance outcome this safeguard puts into practice."
+        }
+      ]
+    },
+    {
+      "code": "CTL-005",
+      "title": "Data classification inventory",
+      "summary": "Important data sets are listed and labeled so protection can follow sensitivity.",
+      "owner": "Data Protection",
+      "status": "in_progress",
+      "reviewDue": "2027-03-15",
+      "mappings": [
+        {
+          "csf": "ID.AM-07",
+          "cis": "3.2",
+          "note": "A data inventory records the data and metadata the outcome asks the organization to maintain."
+        },
+        {
+          "csf": "ID.AM-07",
+          "cis": "3.7",
+          "note": "Classification labels are the metadata that makes that data inventory actionable."
+        }
+      ]
+    },
+    {
+      "code": "CTL-006",
+      "title": "Retention and disposal",
+      "summary": "Data is kept only for an allowed period, then disposed of in a way that matches its sensitivity.",
+      "owner": "Data Protection",
+      "status": "not_started",
+      "reviewDue": "2027-04-01",
+      "mappings": [
+        {
+          "csf": "ID.AM-08",
+          "cis": "3.4",
+          "note": "Retention limits are part of managing data through its life cycle."
+        },
+        {
+          "csf": "ID.AM-08",
+          "cis": "3.5",
+          "note": "Disposal is the end of that same life cycle."
+        }
+      ]
+    },
+    {
+      "code": "CTL-007",
+      "title": "Data encryption",
+      "summary": "Sensitive data is encrypted where it is stored and while it moves.",
+      "owner": "Security Engineering",
+      "status": "implemented",
+      "reviewDue": "2027-07-01",
+      "mappings": [
+        {
+          "csf": "PR.DS-01",
+          "cis": "3.11",
+          "note": "Encrypting stored sensitive data is how data-at-rest stays protected."
+        },
+        {
+          "csf": "PR.DS-02",
+          "cis": "3.10",
+          "note": "Encrypting data on the move is how data-in-transit stays protected."
+        }
+      ]
+    },
+    {
+      "code": "CTL-008",
+      "title": "Secure configuration baseline",
+      "summary": "Servers, endpoints, and software start from a secure configuration the team maintains.",
+      "owner": "Security Engineering",
+      "status": "in_progress",
+      "reviewDue": "2027-02-20",
+      "mappings": [
+        {
+          "csf": "PR.PS-01",
+          "cis": "4.1",
+          "note": "A maintained configuration process is the platform-security outcome in operational form."
+        }
+      ]
+    },
+    {
+      "code": "CTL-009",
+      "title": "Account inventory",
+      "summary": "Accounts the organization manages are listed, including who each one belongs to.",
+      "owner": "Identity",
+      "status": "implemented",
+      "reviewDue": "2027-05-01",
+      "mappings": [
+        {
+          "csf": "PR.AA-01",
+          "cis": "5.1",
+          "note": "An account inventory is how user identities are managed rather than left implicit."
+        }
+      ]
+    },
+    {
+      "code": "CTL-010",
+      "title": "Dormant account removal",
+      "summary": "Accounts that have gone quiet are disabled so old access does not linger.",
+      "owner": "Identity",
+      "status": "implemented",
+      "reviewDue": "2027-05-01",
+      "mappings": [
+        {
+          "csf": "PR.AA-01",
+          "cis": "5.3",
+          "note": "Disabling dormant accounts is part of managing identities over time."
+        }
+      ]
+    },
+    {
+      "code": "CTL-011",
+      "title": "Joiner, mover, and leaver access",
+      "summary": "Access is granted and removed through one process when people join, change roles, or leave.",
+      "owner": "Identity",
+      "status": "in_progress",
+      "reviewDue": "2027-01-31",
+      "mappings": [
+        {
+          "csf": "PR.AA-05",
+          "cis": "6.1",
+          "note": "Granting access is how permissions are defined and enforced when someone joins."
+        },
+        {
+          "csf": "PR.AA-05",
+          "cis": "6.2",
+          "note": "Revoking access is the same outcome when a role ends."
+        }
+      ]
+    },
+    {
+      "code": "CTL-012",
+      "title": "Multi-factor authentication",
+      "summary": "Remote network access and administrative access both require a second factor.",
+      "owner": "Identity",
+      "status": "implemented",
+      "reviewDue": "2027-08-01",
+      "mappings": [
+        {
+          "csf": "PR.AA-03",
+          "cis": "6.4",
+          "note": "A second factor on remote access is how those users are authenticated."
+        },
+        {
+          "csf": "PR.AA-03",
+          "cis": "6.5",
+          "note": "A second factor on administrative access raises the bar for the most powerful accounts."
+        }
+      ]
+    },
+    {
+      "code": "CTL-013",
+      "title": "Vulnerability scanning and remediation",
+      "summary": "Internal assets are scanned for vulnerabilities, and the findings are fixed on a defined timeline.",
+      "owner": "Vulnerability Management",
+      "status": "needs_review",
+      "reviewDue": "2026-10-15",
+      "mappings": [
+        {
+          "csf": "ID.RA-01",
+          "cis": "7.5",
+          "note": "Internal scans are how vulnerabilities in assets get found and recorded."
+        },
+        {
+          "csf": "ID.RA-01",
+          "cis": "7.7",
+          "note": "Remediation is what makes those recorded findings change the risk."
+        }
+      ]
+    },
+    {
+      "code": "CTL-014",
+      "title": "Audit logging and review",
+      "summary": "Logs are collected from important systems and reviewed for unusual activity.",
+      "owner": "Detection",
+      "status": "in_progress",
+      "reviewDue": "2027-03-01",
+      "mappings": [
+        {
+          "csf": "PR.PS-04",
+          "cis": "8.2",
+          "note": "Collecting logs is how records become available for continuous monitoring."
+        },
+        {
+          "csf": "DE.AE-02",
+          "cis": "8.11",
+          "note": "Reviewing those logs is how potentially adverse activity gets understood."
+        }
+      ]
+    },
+    {
+      "code": "CTL-015",
+      "title": "Security awareness program",
+      "summary": "Staff receive awareness training that covers the everyday ways incidents start.",
+      "owner": "People and Culture",
+      "status": "implemented",
+      "reviewDue": "2027-09-01",
+      "mappings": [
+        {
+          "csf": "PR.AT-01",
+          "cis": "14.1",
+          "note": "An awareness program is how general staff learn to work with cybersecurity risk in mind."
+        }
+      ]
+    },
+    {
+      "code": "CTL-016",
+      "title": "Specialized role training",
+      "summary": "People in specialized roles get training matched to the risks in that role.",
+      "owner": "People and Culture",
+      "status": "not_started",
+      "reviewDue": "2027-04-15",
+      "mappings": [
+        {
+          "csf": "PR.AT-02",
+          "cis": "14.9",
+          "note": "Role-specific training covers people whose jobs carry a different kind of risk."
+        }
+      ]
+    },
+    {
+      "code": "CTL-017",
+      "title": "Supplier inventory and contract terms",
+      "summary": "Suppliers are listed, ranked by how critical they are, and held to security terms in the contract.",
+      "owner": "Third-Party Risk",
+      "status": "in_progress",
+      "reviewDue": "2027-02-28",
+      "mappings": [
+        {
+          "csf": "GV.SC-04",
+          "cis": "15.1",
+          "note": "A supplier inventory is how suppliers become known before they are prioritized."
+        },
+        {
+          "csf": "GV.SC-05",
+          "cis": "15.4",
+          "note": "Security terms in the contract are how supply-chain requirements are written into agreements."
+        }
+      ]
+    },
+    {
+      "code": "CTL-018",
+      "title": "Incident response execution",
+      "summary": "Once an incident is declared, the response plan is carried out by the people named in it.",
+      "owner": "Incident Response",
+      "status": "implemented",
+      "reviewDue": "2027-06-30",
+      "mappings": [
+        {
+          "csf": "RS.MA-01",
+          "cis": "17.4",
+          "note": "Executing the incident plan depends on having a response process that is already maintained."
+        }
+      ]
+    },
+    {
+      "code": "CTL-019",
+      "title": "Incident notification",
+      "summary": "Internal and external parties who must know about an incident are told through agreed channels.",
+      "owner": "Incident Response",
+      "status": "in_progress",
+      "reviewDue": "2027-03-30",
+      "mappings": [
+        {
+          "csf": "RS.CO-02",
+          "cis": "17.6",
+          "note": "Notification depends on agreed ways to communicate while a response is underway."
+        }
+      ]
+    },
+    {
+      "code": "CTL-020",
+      "title": "Backup and restore testing",
+      "summary": "Backups run on a schedule, and restores are tested before anyone needs them in an incident.",
+      "owner": "IT Operations",
+      "status": "needs_review",
+      "reviewDue": "2026-12-01",
+      "mappings": [
+        {
+          "csf": "PR.DS-11",
+          "cis": "11.2",
+          "note": "Automated backups are how recovery copies of data get created."
+        },
+        {
+          "csf": "RC.RP-03",
+          "cis": "11.5",
+          "note": "A restore test is how the organization checks that those copies can be used."
+        }
+      ]
+    },
+    {
+      "code": "CTL-021",
+      "title": "Network flow monitoring",
+      "summary": "Network traffic is recorded so the team can see potentially adverse activity.",
+      "owner": "Detection",
+      "status": "in_progress",
+      "reviewDue": "2027-03-20",
+      "mappings": [
+        {
+          "csf": "DE.CM-01",
+          "cis": "13.6",
+          "note": "Flow logs are one concrete way networks and network services are monitored."
+        }
+      ]
+    },
+    {
+      "code": "CTL-022",
+      "title": "Malware prevention",
+      "summary": "Anti-malware protection is deployed on enterprise assets and kept current.",
+      "owner": "Security Engineering",
+      "status": "implemented",
+      "reviewDue": "2027-07-15",
+      "mappings": [
+        {
+          "csf": "DE.CM-09",
+          "cis": "10.1",
+          "note": "Anti-malware on computing assets supports monitoring those assets for malicious software."
+        }
+      ]
+    },
+    {
+      "code": "CTL-023",
+      "title": "Cybersecurity policy",
+      "summary": "Policy states what management expects, and it is updated when the mission or the threat changes.",
+      "owner": "GRC",
+      "status": "implemented",
+      "reviewDue": "2027-01-15",
+      "mappings": [
+        {
+          "csf": "GV.PO-01",
+          "cis": "14.1",
+          "note": "CIS has no standalone policy safeguard. The awareness program is how policy expectations reach staff."
+        },
+        {
+          "csf": "GV.PO-02",
+          "cis": "17.8",
+          "note": "A post-incident review is one concrete trigger for revisiting policy after a real event."
+        }
+      ]
+    },
+    {
+      "code": "CTL-024",
+      "title": "Penetration testing and fixes",
+      "summary": "Planned penetration tests look for weaknesses, and the findings are fixed and checked again.",
+      "owner": "Security Engineering",
+      "status": "not_started",
+      "reviewDue": "2027-05-20",
+      "mappings": [
+        {
+          "csf": "ID.IM-02",
+          "cis": "18.1",
+          "note": "A penetration-test program is a security test the improvement outcome points at."
+        },
+        {
+          "csf": "ID.IM-02",
+          "cis": "18.3",
+          "note": "Fixing what the test finds is how the test becomes an improvement."
+        }
+      ]
+    },
+    {
+      "code": "CTL-025",
+      "title": "Risk appetite and incident thresholds",
+      "summary": "Leaders write down how much cyber risk is acceptable, and incident thresholds reflect that choice.",
+      "owner": "GRC",
+      "status": "in_progress",
+      "reviewDue": "2027-02-15",
+      "mappings": [
+        {
+          "csf": "GV.RM-02",
+          "cis": "17.9",
+          "note": "Incident thresholds are a concrete expression of how much disruption the organization will tolerate."
+        }
+      ]
+    },
+    {
+      "code": "CTL-026",
+      "title": "Improvements from reviews",
+      "summary": "Reviews produce a list of improvements, and those improvements are tracked through to completion.",
+      "owner": "GRC",
+      "status": "not_started",
+      "reviewDue": "2027-06-01",
+      "mappings": [
+        {
+          "csf": "ID.IM-01",
+          "cis": "17.8",
+          "note": "A post-incident review is one evaluation that should produce a tracked improvement."
+        }
+      ]
+    },
+    {
+      "code": "CTL-027",
+      "title": "Network segmentation",
+      "summary": "Network segments are separated so a problem in one area is not free movement everywhere.",
+      "owner": "Security Engineering",
+      "status": "in_progress",
+      "reviewDue": "2027-04-10",
+      "mappings": [
+        {
+          "csf": "PR.IR-01",
+          "cis": "13.4",
+          "note": "Filtering traffic between segments is how the network is protected from unapproved access."
+        }
+      ]
+    },
+    {
+      "code": "CTL-028",
+      "title": "Incident containment",
+      "summary": "Incidents are contained so they do not spread while the team is still investigating.",
+      "owner": "Incident Response",
+      "status": "implemented",
+      "reviewDue": "2027-06-30",
+      "mappings": [
+        {
+          "csf": "RS.MI-01",
+          "cis": "13.8",
+          "note": "Network intrusion prevention is one containment action available while an incident is underway."
+        }
+      ]
+    }
+  ]
+}

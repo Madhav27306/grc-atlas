@@ -1,0 +1,30 @@
+{
+  "name": "grc-atlas",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node --experimental-sqlite --disable-warning=ExperimentalWarning ./node_modules/vite/bin/vite.js",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "test": "python3 scripts/seed_frameworks.py && NODE_OPTIONS='--experimental-sqlite --disable-warning=ExperimentalWarning' vitest run",
+    "preview": "node --experimental-sqlite --disable-warning=ExperimentalWarning ./node_modules/vite/bin/vite.js preview",
+    "db:seed": "python3 scripts/seed_frameworks.py"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^4.0.15"
+  }
+}

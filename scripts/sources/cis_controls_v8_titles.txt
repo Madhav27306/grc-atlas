@@ -1,0 +1,175 @@
+# CIS Controls v8 short titles.
+# Control and safeguard names are the public short titles used to identify each item.
+# The publication's safeguard description paragraphs are intentionally omitted.
+# scripts/load_cis_v8.py adds an original one-line summary for each item at seed time.
+CONTROL	1	Inventory and Control of Enterprise Assets
+CONTROL	2	Inventory and Control of Software Assets
+CONTROL	3	Data Protection
+CONTROL	4	Secure Configuration of Enterprise Assets and Software
+CONTROL	5	Account Management
+CONTROL	6	Access Control Management
+CONTROL	7	Continuous Vulnerability Management
+CONTROL	8	Audit Log Management
+CONTROL	9	Email and Web Browser Protections
+CONTROL	10	Malware Defenses
+CONTROL	11	Data Recovery
+CONTROL	12	Network Infrastructure Management
+CONTROL	13	Network Monitoring and Defense
+CONTROL	14	Security Awareness and Skills Training
+CONTROL	15	Service Provider Management
+CONTROL	16	Application Software Security
+CONTROL	17	Incident Response Management
+CONTROL	18	Penetration Testing
+SAFEGUARD	1.1	1	Establish and Maintain Detailed Enterprise Asset Inventory
+SAFEGUARD	1.2	1	Address Unauthorized Assets
+SAFEGUARD	1.3	1	Utilize an Active Discovery Tool
+SAFEGUARD	1.4	1	Use Dynamic Host Configuration Protocol (DHCP) Logging to Update Enterprise Asset Inventory
+SAFEGUARD	1.5	1	Use a Passive Asset Discovery Tool
+SAFEGUARD	2.1	2	Establish and Maintain a Software Inventory
+SAFEGUARD	2.2	2	Ensure Authorized Software is Currently Supported
+SAFEGUARD	2.3	2	Address Unauthorized Software
+SAFEGUARD	2.4	2	Utilize Automated Software Inventory Tools
+SAFEGUARD	2.5	2	Allowlist Authorized Software
+SAFEGUARD	2.6	2	Allowlist Authorized Libraries
+SAFEGUARD	2.7	2	Allowlist Authorized Scripts
+SAFEGUARD	3.1	3	Establish and Maintain a Data Management Process
+SAFEGUARD	3.2	3	Establish and Maintain a Data Inventory
+SAFEGUARD	3.3	3	Configure Data Access Control Lists
+SAFEGUARD	3.4	3	Enforce Data Retention
+SAFEGUARD	3.5	3	Securely Dispose of Data
+SAFEGUARD	3.6	3	Encrypt Data on End-User Devices
+SAFEGUARD	3.7	3	Establish and Maintain a Data Classification Scheme
+SAFEGUARD	3.8	3	Document Data Flows
+SAFEGUARD	3.9	3	Encrypt Data on Removable Media
+SAFEGUARD	3.10	3	Encrypt Sensitive Data in Transit
+SAFEGUARD	3.11	3	Encrypt Sensitive Data at Rest
+SAFEGUARD	3.12	3	Segment Data Processing and Storage Based on Sensitivity
+SAFEGUARD	3.13	3	Deploy a Data Loss Prevention Solution
+SAFEGUARD	3.14	3	Log Sensitive Data Access
+SAFEGUARD	4.1	4	Establish and Maintain a Secure Configuration Process
+SAFEGUARD	4.2	4	Establish and Maintain a Secure Configuration Process for Network Infrastructure
+SAFEGUARD	4.3	4	Configure Automatic Session Locking on Enterprise Assets
+SAFEGUARD	4.4	4	Implement and Manage a Firewall on Servers
+SAFEGUARD	4.5	4	Implement and Manage a Firewall on End-User Devices
+SAFEGUARD	4.6	4	Securely Manage Enterprise Assets and Software
+SAFEGUARD	4.7	4	Manage Default Accounts on Enterprise Assets and Software
+SAFEGUARD	4.8	4	Uninstall or Disable Unnecessary Services on Enterprise Assets and Software
+SAFEGUARD	4.9	4	Configure Trusted DNS Servers on Enterprise Assets
+SAFEGUARD	4.10	4	Enforce Automatic Device Lockout on Portable End-User Devices
+SAFEGUARD	4.11	4	Enforce Remote Wipe Capability on Portable End-User Devices
+SAFEGUARD	4.12	4	Separate Enterprise Workspaces on Mobile End-User Devices
+SAFEGUARD	5.1	5	Establish and Maintain an Inventory of Accounts
+SAFEGUARD	5.2	5	Use Unique Passwords
+SAFEGUARD	5.3	5	Disable Dormant Accounts
+SAFEGUARD	5.4	5	Restrict Administrator Privileges to Dedicated Administrator Accounts
+SAFEGUARD	5.5	5	Establish and Maintain an Inventory of Service Accounts
+SAFEGUARD	5.6	5	Centralize Account Management
+SAFEGUARD	6.1	6	Establish an Access Granting Process
+SAFEGUARD	6.2	6	Establish an Access Revoking Process
+SAFEGUARD	6.3	6	Require MFA for Externally-Exposed Applications
+SAFEGUARD	6.4	6	Require MFA for Remote Network Access
+SAFEGUARD	6.5	6	Require MFA for Administrative Access
+SAFEGUARD	6.6	6	Establish and Maintain an Inventory of Authentication and Authorization Systems
+SAFEGUARD	6.7	6	Centralize Access Control
+SAFEGUARD	6.8	6	Define and Maintain Role-Based Access Control
+SAFEGUARD	7.1	7	Establish and Maintain a Vulnerability Management Process
+SAFEGUARD	7.2	7	Establish and Maintain a Remediation Process
+SAFEGUARD	7.3	7	Perform Automated Operating System Patch Management
+SAFEGUARD	7.4	7	Perform Automated Application Patch Management
+SAFEGUARD	7.5	7	Perform Automated Vulnerability Scans of Internal Enterprise Assets
+SAFEGUARD	7.6	7	Perform Automated Vulnerability Scans of Externally-Exposed Enterprise Assets
+SAFEGUARD	7.7	7	Remediate Detected Vulnerabilities
+SAFEGUARD	8.1	8	Establish and Maintain an Audit Log Management Process
+SAFEGUARD	8.2	8	Collect Audit Logs
+SAFEGUARD	8.3	8	Ensure Adequate Audit Log Storage
+SAFEGUARD	8.4	8	Standardize Time Synchronization
+SAFEGUARD	8.5	8	Collect Detailed Audit Logs
+SAFEGUARD	8.6	8	Collect DNS Query Audit Logs
+SAFEGUARD	8.7	8	Collect URL Request Audit Logs
+SAFEGUARD	8.8	8	Collect Command-Line Audit Logs
+SAFEGUARD	8.9	8	Centralize Audit Logs
+SAFEGUARD	8.10	8	Retain Audit Logs
+SAFEGUARD	8.11	8	Conduct Audit Log Reviews
+SAFEGUARD	8.12	8	Collect Service Provider Logs
+SAFEGUARD	9.1	9	Ensure Use of Only Fully Supported Browsers and Email Clients
+SAFEGUARD	9.2	9	Use DNS Filtering Services
+SAFEGUARD	9.3	9	Maintain and Enforce Network-Based URL Filters
+SAFEGUARD	9.4	9	Restrict Unnecessary or Unauthorized Browser and Email Client Extensions
+SAFEGUARD	9.5	9	Implement DMARC
+SAFEGUARD	9.6	9	Block Unnecessary File Types
+SAFEGUARD	9.7	9	Deploy and Maintain Email Server Anti-Malware Protections
+SAFEGUARD	10.1	10	Deploy and Maintain Anti-Malware Software
+SAFEGUARD	10.2	10	Configure Automatic Anti-Malware Signature Updates
+SAFEGUARD	10.3	10	Disable Autorun and Autoplay for Removable Media
+SAFEGUARD	10.4	10	Configure Automatic Anti-Malware Scanning of Removable Media
+SAFEGUARD	10.5	10	Enable Anti-Exploitation Features
+SAFEGUARD	10.6	10	Centrally Manage Anti-Malware Software
+SAFEGUARD	10.7	10	Use Behavior-Based Anti-Malware Software
+SAFEGUARD	11.1	11	Establish and Maintain a Data Recovery Process
+SAFEGUARD	11.2	11	Perform Automated Backups
+SAFEGUARD	11.3	11	Protect Recovery Data
+SAFEGUARD	11.4	11	Establish and Maintain an Isolated Instance of Recovery Data
+SAFEGUARD	11.5	11	Test Data Recovery
+SAFEGUARD	12.1	12	Ensure Network Infrastructure is Up-to-Date
+SAFEGUARD	12.2	12	Establish and Maintain a Secure Network Architecture
+SAFEGUARD	12.3	12	Securely Manage Network Infrastructure
+SAFEGUARD	12.4	12	Establish and Maintain Architecture Diagram(s)
+SAFEGUARD	12.5	12	Centralize Network Authentication, Authorization, and Auditing (AAA)
+SAFEGUARD	12.6	12	Use of Secure Network Management and Communication Protocols
+SAFEGUARD	12.7	12	Ensure Remote Devices Utilize a VPN and are Connecting to an Enterprise's AAA Infrastructure
+SAFEGUARD	12.8	12	Establish and Maintain Dedicated Computing Resources For all Administrative Work
+SAFEGUARD	13.1	13	Centralize Security Event Alerting
+SAFEGUARD	13.2	13	Deploy a Host-Based Intrusion Detection Solution
+SAFEGUARD	13.3	13	Deploy a Network Intrusion Detection Solution
+SAFEGUARD	13.4	13	Perform Traffic Filtering Between Network Segments
+SAFEGUARD	13.5	13	Manage Access Control for Remote Assets
+SAFEGUARD	13.6	13	Collect Network Traffic Flow Logs
+SAFEGUARD	13.7	13	Deploy a Host-Based Intrusion Prevention Solution
+SAFEGUARD	13.8	13	Deploy a Network Intrusion Prevention Solution
+SAFEGUARD	13.9	13	Deploy Port-Level Access Control
+SAFEGUARD	13.10	13	Perform Application Layer Filtering
+SAFEGUARD	13.11	13	Tune Security Event Alerting Thresholds
+SAFEGUARD	14.1	14	Establish and Maintain a Security Awareness Program
+SAFEGUARD	14.2	14	Train Workforce Members to Recognize Social Engineering Attacks
+SAFEGUARD	14.3	14	Train Workforce Members on Authentication Best Practices
+SAFEGUARD	14.4	14	Train Workforce on Data Handling Best Practices
+SAFEGUARD	14.5	14	Train Workforce Members on Causes of Unintentional Data Exposure
+SAFEGUARD	14.6	14	Train Workforce Members on Recognizing and Reporting Security Incidents
+SAFEGUARD	14.7	14	Train Workforce on How to Identify and Report if Their Enterprise Assets are Missing Security Updates
+SAFEGUARD	14.8	14	Train Workforce on the Dangers of Connecting to and Transmitting Enterprise Data Over Insecure Networks
+SAFEGUARD	14.9	14	Conduct Role-Specific Security Awareness and Skills Training
+SAFEGUARD	15.1	15	Establish and Maintain an Inventory of Service Providers
+SAFEGUARD	15.2	15	Establish and Maintain a Service Provider Management Policy
+SAFEGUARD	15.3	15	Classify Service Providers
+SAFEGUARD	15.4	15	Ensure Service Provider Contracts Include Security Requirements
+SAFEGUARD	15.5	15	Assess Service Providers
+SAFEGUARD	15.6	15	Monitor Service Providers
+SAFEGUARD	15.7	15	Securely Decommission Service Providers
+SAFEGUARD	16.1	16	Establish and Maintain a Secure Application Development Process
+SAFEGUARD	16.2	16	Establish and Maintain a Process to Accept and Address Software Vulnerabilities
+SAFEGUARD	16.3	16	Perform Root Cause Analysis on Security Vulnerabilities
+SAFEGUARD	16.4	16	Establish and Manage an Inventory of Third-Party Software Components
+SAFEGUARD	16.5	16	Use Up-to-Date and Trusted Third-Party Software Components
+SAFEGUARD	16.6	16	Establish and Maintain a Severity Rating System and Process for Application Vulnerabilities
+SAFEGUARD	16.7	16	Use Standard Hardening Configuration Templates for Application Infrastructure
+SAFEGUARD	16.8	16	Separate Production and Non-Production Systems
+SAFEGUARD	16.9	16	Train Developers in Application Security Concepts and Secure Coding
+SAFEGUARD	16.10	16	Apply Secure Design Principles in Application Architectures
+SAFEGUARD	16.11	16	Leverage Vetted Modules or Services for Application Security Components
+SAFEGUARD	16.12	16	Implement Code-Level Security Checks
+SAFEGUARD	16.13	16	Conduct Application Penetration Testing
+SAFEGUARD	16.14	16	Conduct Threat Modeling
+SAFEGUARD	17.1	17	Designate Personnel to Manage Incident Handling
+SAFEGUARD	17.2	17	Establish and Maintain Contact Information for Reporting Security Incidents
+SAFEGUARD	17.3	17	Establish and Maintain an Enterprise Process for Reporting Incidents
+SAFEGUARD	17.4	17	Establish and Maintain an Incident Response Process
+SAFEGUARD	17.5	17	Assign Key Roles and Responsibilities
+SAFEGUARD	17.6	17	Define Mechanisms for Communicating During Incident Response
+SAFEGUARD	17.7	17	Conduct Routine Incident Response Exercises
+SAFEGUARD	17.8	17	Conduct Post-Incident Reviews
+SAFEGUARD	17.9	17	Establish and Maintain Security Incident Thresholds
+SAFEGUARD	18.1	18	Establish and Maintain a Penetration Testing Program
+SAFEGUARD	18.2	18	Perform Periodic External Penetration Tests
+SAFEGUARD	18.3	18	Remediate Penetration Test Findings
+SAFEGUARD	18.4	18	Validate Security Measures
+SAFEGUARD	18.5	18	Perform Periodic Internal Penetration Tests

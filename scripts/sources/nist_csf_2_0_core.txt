@@ -1,0 +1,140 @@
+# NIST CSF 2.0 core, short form.
+# Loaded from NIST CSWP 29 Appendix A (public domain): function and category names,
+# plus each subcategory's one-sentence outcome. Implementation examples, informative
+# references, and the rest of the publication are not included.
+# Category summaries below are Atlas condensations of those category outcomes, not a reprint of the appendix prose.
+# Subcategory titles are the official one-sentence outcomes, which are the short titles of those outcomes.
+FUNCTION	GV	Govern	The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored.
+FUNCTION	ID	Identify	The organization's current cybersecurity risks are understood.
+FUNCTION	PR	Protect	Safeguards to manage the organization's cybersecurity risks are used.
+FUNCTION	DE	Detect	Possible cybersecurity attacks and compromises are found and analyzed.
+FUNCTION	RS	Respond	Actions regarding a detected cybersecurity incident are taken.
+FUNCTION	RC	Recover	Assets and operations affected by a cybersecurity incident are restored.
+CATEGORY	GV.OC	GV	Organizational Context	The circumstances surrounding cybersecurity decisions — mission, stakeholders, dependencies, and legal, regulatory, and contractual requirements — are understood.
+CATEGORY	GV.RM	GV	Risk Management Strategy	Priorities, constraints, risk appetite, and risk tolerance are set down and used to make operational risk decisions.
+CATEGORY	GV.RR	GV	Roles, Responsibilities, and Authorities	Cybersecurity roles and authorities are assigned so people can be held accountable and the program can improve.
+CATEGORY	GV.PO	GV	Policy	Cybersecurity policy is written, shared, and enforced.
+CATEGORY	GV.OV	GV	Oversight	Results of cybersecurity risk management are used to adjust strategy and direction.
+CATEGORY	GV.SC	GV	Cybersecurity Supply Chain Risk Management	Supply-chain cyber risk is identified, managed, watched, and improved with the stakeholders involved.
+CATEGORY	ID.AM	ID	Asset Management	Assets that the mission depends on are identified and managed according to how important they are.
+CATEGORY	ID.RA	ID	Risk Assessment	The organization understands cyber risk to itself, its assets, and people.
+CATEGORY	ID.IM	ID	Improvement	The organization finds improvements to its cybersecurity processes across the CSF functions.
+CATEGORY	PR.AA	PR	Identity Management, Authentication, and Access Control	Access to physical and logical assets is limited to authorized users, services, and hardware.
+CATEGORY	PR.AT	PR	Awareness and Training	People get the awareness and training they need to do their work with cybersecurity risk in mind.
+CATEGORY	PR.DS	PR	Data Security	Data is handled so confidentiality, integrity, and availability match the risk strategy.
+CATEGORY	PR.PS	PR	Platform Security	Hardware, software, and platform services are managed to protect confidentiality, integrity, and availability.
+CATEGORY	PR.IR	PR	Technology Infrastructure Resilience	Architecture and capacity are managed so assets stay protected and the organization can keep operating.
+CATEGORY	DE.CM	DE	Continuous Monitoring	Assets are watched for anomalies, indicators of compromise, and other potentially adverse events.
+CATEGORY	DE.AE	DE	Adverse Event Analysis	Anomalies and other adverse events are analyzed so incidents can be recognized.
+CATEGORY	RS.MA	RS	Incident Management	Responses to declared cybersecurity incidents are managed.
+CATEGORY	RS.AN	RS	Incident Analysis	Investigations establish what happened and preserve what recovery and forensics need.
+CATEGORY	RS.CO	RS	Incident Response Reporting and Communication	Response is coordinated with internal and external stakeholders when law, regulation, or policy requires it.
+CATEGORY	RS.MI	RS	Incident Mitigation	The organization acts to stop an incident from spreading and to limit its effects.
+CATEGORY	RC.RP	RC	Incident Recovery Plan Execution	Restoration is carried out so systems and services the incident affected become available again.
+CATEGORY	RC.CO	RC	Incident Recovery Communication	Recovery progress is coordinated with internal and external parties.
+SUBCATEGORY	GV.OC-01	GV.OC	The organizational mission is understood and informs cybersecurity risk management
+SUBCATEGORY	GV.OC-02	GV.OC	Internal and external stakeholders are understood, and their needs and expectations regarding cybersecurity risk management are understood and considered
+SUBCATEGORY	GV.OC-03	GV.OC	Legal, regulatory, and contractual requirements regarding cybersecurity — including privacy and civil liberties obligations — are understood and managed
+SUBCATEGORY	GV.OC-04	GV.OC	Critical objectives, capabilities, and services that external stakeholders depend on or expect from the organization are understood and communicated
+SUBCATEGORY	GV.OC-05	GV.OC	Outcomes, capabilities, and services that the organization depends on are understood and communicated
+SUBCATEGORY	GV.RM-01	GV.RM	Risk management objectives are established and agreed to by organizational stakeholders
+SUBCATEGORY	GV.RM-02	GV.RM	Risk appetite and risk tolerance statements are established, communicated, and maintained
+SUBCATEGORY	GV.RM-03	GV.RM	Cybersecurity risk management activities and outcomes are included in enterprise risk management processes
+SUBCATEGORY	GV.RM-04	GV.RM	Strategic direction that describes appropriate risk response options is established and communicated
+SUBCATEGORY	GV.RM-05	GV.RM	Lines of communication across the organization are established for cybersecurity risks, including risks from suppliers and other third parties
+SUBCATEGORY	GV.RM-06	GV.RM	A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated
+SUBCATEGORY	GV.RM-07	GV.RM	Strategic opportunities (i.e., positive risks) are characterized and are included in organizational cybersecurity risk discussions
+SUBCATEGORY	GV.RR-01	GV.RR	Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving
+SUBCATEGORY	GV.RR-02	GV.RR	Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced
+SUBCATEGORY	GV.RR-03	GV.RR	Adequate resources are allocated commensurate with the cybersecurity risk strategy, roles, responsibilities, and policies
+SUBCATEGORY	GV.RR-04	GV.RR	Cybersecurity is included in human resources practices
+SUBCATEGORY	GV.PO-01	GV.PO	Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced
+SUBCATEGORY	GV.PO-02	GV.PO	Policy for managing cybersecurity risks is reviewed, updated, communicated, and enforced to reflect changes in requirements, threats, technology, and organizational mission
+SUBCATEGORY	GV.OV-01	GV.OV	Cybersecurity risk management strategy outcomes are reviewed to inform and adjust strategy and direction
+SUBCATEGORY	GV.OV-02	GV.OV	The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage of organizational requirements and risks
+SUBCATEGORY	GV.OV-03	GV.OV	Organizational cybersecurity risk management performance is evaluated and reviewed for adjustments needed
+SUBCATEGORY	GV.SC-01	GV.SC	A cybersecurity supply chain risk management program, strategy, objectives, policies, and processes are established and agreed to by organizational stakeholders
+SUBCATEGORY	GV.SC-02	GV.SC	Cybersecurity roles and responsibilities for suppliers, customers, and partners are established, communicated, and coordinated internally and externally
+SUBCATEGORY	GV.SC-03	GV.SC	Cybersecurity supply chain risk management is integrated into cybersecurity and enterprise risk management, risk assessment, and improvement processes
+SUBCATEGORY	GV.SC-04	GV.SC	Suppliers are known and prioritized by criticality
+SUBCATEGORY	GV.SC-05	GV.SC	Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other types of agreements with suppliers and other relevant third parties
+SUBCATEGORY	GV.SC-06	GV.SC	Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships
+SUBCATEGORY	GV.SC-07	GV.SC	The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship
+SUBCATEGORY	GV.SC-08	GV.SC	Relevant suppliers and other third parties are included in incident planning, response, and recovery activities
+SUBCATEGORY	GV.SC-09	GV.SC	Supply chain security practices are integrated into cybersecurity and enterprise risk management programs, and their performance is monitored throughout the technology product and service life cycle
+SUBCATEGORY	GV.SC-10	GV.SC	Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement
+SUBCATEGORY	ID.AM-01	ID.AM	Inventories of hardware managed by the organization are maintained
+SUBCATEGORY	ID.AM-02	ID.AM	Inventories of software, services, and systems managed by the organization are maintained
+SUBCATEGORY	ID.AM-03	ID.AM	Representations of the organization’s authorized network communication and internal and external network data flows are maintained
+SUBCATEGORY	ID.AM-04	ID.AM	Inventories of services provided by suppliers are maintained
+SUBCATEGORY	ID.AM-05	ID.AM	Assets are prioritized based on classification, criticality, resources, and impact on the mission
+SUBCATEGORY	ID.AM-07	ID.AM	Inventories of data and corresponding metadata for designated data types are maintained
+SUBCATEGORY	ID.AM-08	ID.AM	Systems, hardware, software, services, and data are managed throughout their life cycles
+SUBCATEGORY	ID.RA-01	ID.RA	Vulnerabilities in assets are identified, validated, and recorded
+SUBCATEGORY	ID.RA-02	ID.RA	Cyber threat intelligence is received from information sharing forums and sources
+SUBCATEGORY	ID.RA-03	ID.RA	Internal and external threats to the organization are identified and recorded
+SUBCATEGORY	ID.RA-04	ID.RA	Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and recorded
+SUBCATEGORY	ID.RA-05	ID.RA	Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization
+SUBCATEGORY	ID.RA-06	ID.RA	Risk responses are chosen, prioritized, planned, tracked, and communicated
+SUBCATEGORY	ID.RA-07	ID.RA	Changes and exceptions are managed, assessed for risk impact, recorded, and tracked
+SUBCATEGORY	ID.RA-08	ID.RA	Processes for receiving, analyzing, and responding to vulnerability disclosures are established
+SUBCATEGORY	ID.RA-09	ID.RA	The authenticity and integrity of hardware and software are assessed prior to acquisition and use
+SUBCATEGORY	ID.RA-10	ID.RA	Critical suppliers are assessed prior to acquisition
+SUBCATEGORY	ID.IM-01	ID.IM	Improvements are identified from evaluations
+SUBCATEGORY	ID.IM-02	ID.IM	Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties
+SUBCATEGORY	ID.IM-03	ID.IM	Improvements are identified from execution of operational processes, procedures, and activities
+SUBCATEGORY	ID.IM-04	ID.IM	Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved
+SUBCATEGORY	PR.AA-01	PR.AA	Identities and credentials for authorized users, services, and hardware are managed by the organization
+SUBCATEGORY	PR.AA-02	PR.AA	Identities are proofed and bound to credentials based on the context of interactions
+SUBCATEGORY	PR.AA-03	PR.AA	Users, services, and hardware are authenticated
+SUBCATEGORY	PR.AA-04	PR.AA	Identity assertions are protected, conveyed, and verified
+SUBCATEGORY	PR.AA-05	PR.AA	Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties
+SUBCATEGORY	PR.AA-06	PR.AA	Physical access to assets is managed, monitored, and enforced commensurate with risk
+SUBCATEGORY	PR.AT-01	PR.AT	Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind
+SUBCATEGORY	PR.AT-02	PR.AT	Individuals in specialized roles are provided with awareness and training so that they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind
+SUBCATEGORY	PR.DS-01	PR.DS	The confidentiality, integrity, and availability of data-at-rest are protected
+SUBCATEGORY	PR.DS-02	PR.DS	The confidentiality, integrity, and availability of data-in-transit are protected
+SUBCATEGORY	PR.DS-10	PR.DS	The confidentiality, integrity, and availability of data-in-use are protected
+SUBCATEGORY	PR.DS-11	PR.DS	Backups of data are created, protected, maintained, and tested
+SUBCATEGORY	PR.PS-01	PR.PS	Configuration management practices are established and applied
+SUBCATEGORY	PR.PS-02	PR.PS	Software is maintained, replaced, and removed commensurate with risk
+SUBCATEGORY	PR.PS-03	PR.PS	Hardware is maintained, replaced, and removed commensurate with risk
+SUBCATEGORY	PR.PS-04	PR.PS	Log records are generated and made available for continuous monitoring
+SUBCATEGORY	PR.PS-05	PR.PS	Installation and execution of unauthorized software are prevented
+SUBCATEGORY	PR.PS-06	PR.PS	Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle
+SUBCATEGORY	PR.IR-01	PR.IR	Networks and environments are protected from unauthorized logical access and usage
+SUBCATEGORY	PR.IR-02	PR.IR	The organization’s technology assets are protected from environmental threats
+SUBCATEGORY	PR.IR-03	PR.IR	Mechanisms are implemented to achieve resilience requirements in normal and adverse situations
+SUBCATEGORY	PR.IR-04	PR.IR	Adequate resource capacity to ensure availability is maintained
+SUBCATEGORY	DE.CM-01	DE.CM	Networks and network services are monitored to find potentially adverse events
+SUBCATEGORY	DE.CM-02	DE.CM	The physical environment is monitored to find potentially adverse events
+SUBCATEGORY	DE.CM-03	DE.CM	Personnel activity and technology usage are monitored to find potentially adverse events
+SUBCATEGORY	DE.CM-06	DE.CM	External service provider activities and services are monitored to find potentially adverse events
+SUBCATEGORY	DE.CM-09	DE.CM	Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events
+SUBCATEGORY	DE.AE-02	DE.AE	Potentially adverse events are analyzed to better understand associated activities
+SUBCATEGORY	DE.AE-03	DE.AE	Information is correlated from multiple sources
+SUBCATEGORY	DE.AE-04	DE.AE	The estimated impact and scope of adverse events are understood
+SUBCATEGORY	DE.AE-06	DE.AE	Information on adverse events is provided to authorized staff and tools
+SUBCATEGORY	DE.AE-07	DE.AE	Cyber threat intelligence and other contextual information are integrated into the analysis
+SUBCATEGORY	DE.AE-08	DE.AE	Incidents are declared when adverse events meet the defined incident criteria
+SUBCATEGORY	RS.MA-01	RS.MA	The incident response plan is executed in coordination with relevant third parties once an incident is declared
+SUBCATEGORY	RS.MA-02	RS.MA	Incident reports are triaged and validated
+SUBCATEGORY	RS.MA-03	RS.MA	Incidents are categorized and prioritized
+SUBCATEGORY	RS.MA-04	RS.MA	Incidents are escalated or elevated as needed
+SUBCATEGORY	RS.MA-05	RS.MA	The criteria for initiating incident recovery are applied
+SUBCATEGORY	RS.AN-03	RS.AN	Analysis is performed to establish what has taken place during an incident and the root cause of the incident
+SUBCATEGORY	RS.AN-06	RS.AN	Actions performed during an investigation are recorded, and the records’ integrity and provenance are preserved
+SUBCATEGORY	RS.AN-07	RS.AN	Incident data and metadata are collected, and their integrity and provenance are preserved
+SUBCATEGORY	RS.AN-08	RS.AN	An incident’s magnitude is estimated and validated
+SUBCATEGORY	RS.CO-02	RS.CO	Internal and external stakeholders are notified of incidents
+SUBCATEGORY	RS.CO-03	RS.CO	Information is shared with designated internal and external stakeholders
+SUBCATEGORY	RS.MI-01	RS.MI	Incidents are contained
+SUBCATEGORY	RS.MI-02	RS.MI	Incidents are eradicated
+SUBCATEGORY	RC.RP-01	RC.RP	The recovery portion of the incident response plan is executed once initiated from the incident response process
+SUBCATEGORY	RC.RP-02	RC.RP	Recovery actions are selected, scoped, prioritized, and performed
+SUBCATEGORY	RC.RP-03	RC.RP	The integrity of backups and other restoration assets is verified before using them for restoration
+SUBCATEGORY	RC.RP-04	RC.RP	Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms
+SUBCATEGORY	RC.RP-05	RC.RP	The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed
+SUBCATEGORY	RC.RP-06	RC.RP	The end of incident recovery is declared based on criteria, and incident related documentation is completed
+SUBCATEGORY	RC.CO-03	RC.CO	Recovery activities and progress in restoring operational capabilities are communicated to designated internal and external stakeholders
+SUBCATEGORY	RC.CO-04	RC.CO	Public updates on incident recovery are shared using approved methods and messaging
