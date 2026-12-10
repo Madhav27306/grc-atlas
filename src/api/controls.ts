@@ -1,10 +1,15 @@
 import {
+  isAssessmentResult,
   isControlStatus,
+  isEvidenceType,
   isFrameworkId,
+  type Assessment,
   type CatalogStats,
   type CisCatalog,
+  type ControlDetail,
   type ControlListResult,
   type CsfCatalog,
+  type Evidence,
   type FrameworkId,
   type LibraryControl,
   type MappingRef,
@@ -12,23 +17,73 @@ import {
 import { requestJson, withParser, type ClientResult } from './client.ts'
 
 export function loadControls(framework: FrameworkId, signal?: AbortSignal): Promise<ClientResult<ControlListResult>> {
-  return requestJson(`/api/controls?framework=${framework}`, signal).then((result) =>
+  return requestJson(`/api/controls?framework=${framework}`, { signal }).then((result) =>
     withParser(result, parseControlList),
   )
 }
 
-export function loadControl(code: string, signal?: AbortSignal): Promise<ClientResult<LibraryControl>> {
-  return requestJson(`/api/controls/${encodeURIComponent(code)}`, signal).then((result) =>
-    withParser(result, parseControl),
+export function loadControl(code: string, signal?: AbortSignal): Promise<ClientResult<ControlDetail>> {
+  return requestJson(`/api/controls/${encodeURIComponent(code)}`, { signal }).then((result) =>
+    withParser(result, parseControlDetail),
   )
 }
 
 export function loadCsfCatalog(signal?: AbortSignal): Promise<ClientResult<CsfCatalog>> {
-  return requestJson('/api/catalog/csf', signal).then((result) => withParser(result, parseCsfCatalog))
+  return requestJson('/api/catalog/csf', { signal }).then((result) => withParser(result, parseCsfCatalog))
 }
 
 export function loadCisCatalog(signal?: AbortSignal): Promise<ClientResult<CisCatalog>> {
-  return requestJson('/api/catalog/cis', signal).then((result) => withParser(result, parseCisCatalog))
+  return requestJson('/api/catalog/cis', { signal }).then((result) => withParser(result, parseCisCatalog))
+}
+
+export function createAssessment(
+  controlCode: string,
+  body: { result: string; assessor: string; assessedOn: string },
+): Promise<ClientResult<Assessment>> {
+  return requestJson(`/api/controls/${encodeURIComponent(controlCode)}/assessments`, {
+    method: 'POST',
+    body,
+  }).then((result) => withParser(result, parseAssessment))
+}
+
+export function updateAssessment(
+  id: number,
+  body: { result: string; assessor: string; assessedOn: string },
+): Promise<ClientResult<Assessment>> {
+  return requestJson(`/api/assessments/${id}`, { method: 'PUT', body }).then((result) =>
+    withParser(result, parseAssessment),
+  )
+}
+
+export function deleteAssessment(id: number): Promise<ClientResult<{ id: number }>> {
+  return requestJson(`/api/assessments/${id}`, { method: 'DELETE' }).then((result) =>
+    withParser(result, parseIdPayload),
+  )
+}
+
+export function createEvidence(
+  controlCode: string,
+  body: { label: string; type: string; reference: string; collectedOn: string },
+): Promise<ClientResult<Evidence>> {
+  return requestJson(`/api/controls/${encodeURIComponent(controlCode)}/evidence`, {
+    method: 'POST',
+    body,
+  }).then((result) => withParser(result, parseEvidence))
+}
+
+export function updateEvidence(
+  id: number,
+  body: { label: string; type: string; reference: string; collectedOn: string },
+): Promise<ClientResult<Evidence>> {
+  return requestJson(`/api/evidence/${id}`, { method: 'PUT', body }).then((result) =>
+    withParser(result, parseEvidence),
+  )
+}
+
+export function deleteEvidence(id: number): Promise<ClientResult<{ id: number }>> {
+  return requestJson(`/api/evidence/${id}`, { method: 'DELETE' }).then((result) =>
+    withParser(result, parseIdPayload),
+  )
 }
 
 function parseControlList(value: unknown): ControlListResult | null {
@@ -44,11 +99,33 @@ function parseControlList(value: unknown): ControlListResult | null {
   return { framework: value.framework, stats, controls }
 }
 
+function parseControlDetail(value: unknown): ControlDetail | null {
+  const control = parseControl(value)
+  if (!control || !isRecord(value) || !Array.isArray(value.assessments) || !Array.isArray(value.evidence)) {
+    return null
+  }
+  const assessments: Assessment[] = []
+  for (const entry of value.assessments) {
+    const assessment = parseAssessment(entry)
+    if (!assessment) return null
+    assessments.push(assessment)
+  }
+  const evidence: Evidence[] = []
+  for (const entry of value.evidence) {
+    const item = parseEvidence(entry)
+    if (!item) return null
+    evidence.push(item)
+  }
+  return { ...control, assessments, evidence }
+}
+
 function parseControl(value: unknown): LibraryControl | null {
   if (!isRecord(value) || !Array.isArray(value.mappings)) return null
   if (!isControlStatus(value.status)) return null
   if (!isCode(value.code) || !isText(value.title) || !isText(value.summary) || !isText(value.owner)) return null
   if (!isIsoDate(value.reviewDue)) return null
+  if (typeof value.stale !== 'boolean') return null
+  if (!isNonNegInt(value.assessmentCount) || !isNonNegInt(value.evidenceCount)) return null
   const mappings: MappingRef[] = []
   for (const entry of value.mappings) {
     const mapping = parseMapping(entry)
@@ -63,8 +140,45 @@ function parseControl(value: unknown): LibraryControl | null {
     owner: value.owner,
     status: value.status,
     reviewDue: value.reviewDue,
+    stale: value.stale,
+    assessmentCount: value.assessmentCount,
+    evidenceCount: value.evidenceCount,
     mappings,
   }
+}
+
+function parseAssessment(value: unknown): Assessment | null {
+  if (!isRecord(value)) return null
+  if (!isNonNegInt(value.id) || value.id < 1) return null
+  if (!isCode(value.controlCode) || !isAssessmentResult(value.result)) return null
+  if (!isText(value.assessor) || !isIsoDate(value.assessedOn)) return null
+  return {
+    id: value.id,
+    controlCode: value.controlCode,
+    result: value.result,
+    assessor: value.assessor,
+    assessedOn: value.assessedOn,
+  }
+}
+
+function parseEvidence(value: unknown): Evidence | null {
+  if (!isRecord(value)) return null
+  if (!isNonNegInt(value.id) || value.id < 1) return null
+  if (!isCode(value.controlCode) || !isText(value.label) || !isEvidenceType(value.type)) return null
+  if (!isText(value.reference) || !isIsoDate(value.collectedOn)) return null
+  return {
+    id: value.id,
+    controlCode: value.controlCode,
+    label: value.label,
+    type: value.type,
+    reference: value.reference,
+    collectedOn: value.collectedOn,
+  }
+}
+
+function parseIdPayload(value: unknown): { id: number } | null {
+  if (!isRecord(value) || !isNonNegInt(value.id) || value.id < 1) return null
+  return { id: value.id }
 }
 
 function parseMapping(value: unknown): MappingRef | null {
@@ -99,6 +213,9 @@ function parseStats(value: unknown): CatalogStats | null {
     cisSafeguards: value.cisSafeguards,
     controls: value.controls,
     mappings: value.mappings,
+    assessments: value.assessments,
+    evidence: value.evidence,
+    staleControls: value.staleControls,
   }
   for (const count of Object.values(stats)) {
     if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) return null
@@ -165,4 +282,8 @@ function isCode(value: unknown): value is string {
 
 function isIsoDate(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+}
+
+function isNonNegInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }

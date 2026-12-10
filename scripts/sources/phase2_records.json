@@ -1,0 +1,183 @@
+{
+  "assessments": [
+    {
+      "controlCode": "CTL-001",
+      "result": "pass",
+      "assessor": "Alex Kim",
+      "assessedOn": "2026-06-10"
+    },
+    {
+      "controlCode": "CTL-001",
+      "result": "pass",
+      "assessor": "Jordan Lee",
+      "assessedOn": "2026-11-20"
+    },
+    {
+      "controlCode": "CTL-002",
+      "result": "partial",
+      "assessor": "Alex Kim",
+      "assessedOn": "2026-09-05"
+    },
+    {
+      "controlCode": "CTL-003",
+      "result": "pass",
+      "assessor": "Sam Rivera",
+      "assessedOn": "2026-06-12"
+    },
+    {
+      "controlCode": "CTL-004",
+      "result": "fail",
+      "assessor": "Sam Rivera",
+      "assessedOn": "2026-10-20"
+    },
+    {
+      "controlCode": "CTL-007",
+      "result": "pass",
+      "assessor": "Morgan Patel",
+      "assessedOn": "2026-07-15"
+    },
+    {
+      "controlCode": "CTL-008",
+      "result": "partial",
+      "assessor": "Morgan Patel",
+      "assessedOn": "2026-08-01"
+    },
+    {
+      "controlCode": "CTL-013",
+      "result": "not_tested",
+      "assessor": "Casey Nguyen",
+      "assessedOn": "2026-09-30"
+    },
+    {
+      "controlCode": "CTL-014",
+      "result": "pass",
+      "assessor": "Casey Nguyen",
+      "assessedOn": "2026-05-22"
+    },
+    {
+      "controlCode": "CTL-014",
+      "result": "pass",
+      "assessor": "Jordan Lee",
+      "assessedOn": "2026-11-02"
+    },
+    {
+      "controlCode": "CTL-020",
+      "result": "fail",
+      "assessor": "Alex Kim",
+      "assessedOn": "2026-11-15"
+    },
+    {
+      "controlCode": "CTL-022",
+      "result": "partial",
+      "assessor": "Sam Rivera",
+      "assessedOn": "2026-10-08"
+    }
+  ],
+  "evidence": [
+    {
+      "controlCode": "CTL-001",
+      "label": "Hardware inventory export",
+      "type": "file",
+      "reference": "evidence/CTL-001-hardware-inventory.csv",
+      "collectedOn": "2026-06-08"
+    },
+    {
+      "controlCode": "CTL-001",
+      "label": "CMDB ownership review notes",
+      "type": "link",
+      "reference": "https://intranet.example/cmdb/ownership-review-2026-06",
+      "collectedOn": "2026-06-09"
+    },
+    {
+      "controlCode": "CTL-002",
+      "label": "Unauthorized device ticket sample",
+      "type": "file",
+      "reference": "evidence/CTL-002-quarantine-tickets.pdf",
+      "collectedOn": "2026-09-01"
+    },
+    {
+      "controlCode": "CTL-003",
+      "label": "Software inventory snapshot",
+      "type": "file",
+      "reference": "evidence/CTL-003-software-inventory.csv",
+      "collectedOn": "2026-06-11"
+    },
+    {
+      "controlCode": "CTL-004",
+      "label": "Unsupported software exception list",
+      "type": "file",
+      "reference": "evidence/CTL-004-exceptions.xlsx",
+      "collectedOn": "2026-10-18"
+    },
+    {
+      "controlCode": "CTL-007",
+      "label": "Data-at-rest encryption policy",
+      "type": "link",
+      "reference": "https://intranet.example/policies/data-encryption",
+      "collectedOn": "2026-07-10"
+    },
+    {
+      "controlCode": "CTL-007",
+      "label": "Disk encryption compliance report",
+      "type": "file",
+      "reference": "evidence/CTL-007-encryption-report.pdf",
+      "collectedOn": "2026-07-14"
+    },
+    {
+      "controlCode": "CTL-008",
+      "label": "Transit encryption architecture note",
+      "type": "file",
+      "reference": "evidence/CTL-008-tls-architecture.md",
+      "collectedOn": "2026-07-28"
+    },
+    {
+      "controlCode": "CTL-013",
+      "label": "Vulnerability scan summary",
+      "type": "file",
+      "reference": "evidence/CTL-013-vuln-scan-2026-09.pdf",
+      "collectedOn": "2026-09-28"
+    },
+    {
+      "controlCode": "CTL-014",
+      "label": "Central log retention config",
+      "type": "file",
+      "reference": "evidence/CTL-014-log-retention.json",
+      "collectedOn": "2026-05-20"
+    },
+    {
+      "controlCode": "CTL-014",
+      "label": "SIEM coverage dashboard",
+      "type": "link",
+      "reference": "https://siem.example/dashboards/coverage",
+      "collectedOn": "2026-11-01"
+    },
+    {
+      "controlCode": "CTL-020",
+      "label": "Incident response runbook excerpt",
+      "type": "file",
+      "reference": "evidence/CTL-020-ir-runbook.pdf",
+      "collectedOn": "2026-11-10"
+    },
+    {
+      "controlCode": "CTL-022",
+      "label": "Backup restore test log",
+      "type": "file",
+      "reference": "evidence/CTL-022-restore-test.log",
+      "collectedOn": "2026-10-05"
+    },
+    {
+      "controlCode": "CTL-022",
+      "label": "Recovery objectives tracker",
+      "type": "link",
+      "reference": "https://intranet.example/dr/rto-rpo",
+      "collectedOn": "2026-10-06"
+    },
+    {
+      "controlCode": "CTL-005",
+      "label": "Data classification register",
+      "type": "file",
+      "reference": "evidence/CTL-005-classification-register.csv",
+      "collectedOn": "2026-08-15"
+    }
+  ]
+}

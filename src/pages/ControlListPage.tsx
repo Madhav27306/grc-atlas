@@ -43,15 +43,22 @@ function ControlLibrary({ framework, data }: { framework: FrameworkId; data: Con
   const { stats } = data
   return (
     <>
-      <p className="stats">
-        <strong>{stats.controls}</strong> library controls
-        <span aria-hidden="true"> · </span>
-        <strong>{stats.mappings}</strong> mappings
-        <span aria-hidden="true"> · </span>
-        NIST CSF 2.0 <strong>{stats.csfSubcategories}</strong> subcategories
-        <span aria-hidden="true"> · </span>
-        CIS v8 <strong>{stats.cisSafeguards}</strong> safeguards
-      </p>
+      <div className="toolbar">
+        <p className="stats">
+          <strong>{stats.controls}</strong> library controls
+          <span aria-hidden="true"> · </span>
+          <strong>{stats.mappings}</strong> mappings
+          <span aria-hidden="true"> · </span>
+          <strong>{stats.assessments}</strong> assessments
+          <span aria-hidden="true"> · </span>
+          <strong>{stats.evidence}</strong> evidence
+          <span aria-hidden="true"> · </span>
+          <strong>{stats.staleControls}</strong> stale
+        </p>
+        <a className="export" href="/api/export/audit.csv">
+          Export audit CSV
+        </a>
+      </div>
       {groups.map((group) => (
         <section key={group.id} className="group" aria-labelledby={`group-${framework}-${group.id}`}>
           <h2 id={`group-${framework}-${group.id}`}>{group.label}</h2>
@@ -69,12 +76,14 @@ function ControlLibrary({ framework, data }: { framework: FrameworkId; data: Con
 }
 
 function ControlRow({ control, framework }: { control: LibraryControl; framework: FrameworkId }) {
-  const pastDue = control.reviewDue < localToday()
   return (
-    <Link className="control-row" to={`/controls/${control.code}?framework=${framework}`}>
+    <Link className={`control-row${control.stale ? ' stale-row' : ''}`} to={`/controls/${control.code}?framework=${framework}`}>
       <span className="control-code">{control.code}</span>
       <span className="control-main">
-        <span className="control-title">{control.title}</span>
+        <span className="control-title">
+          {control.title}
+          {control.stale ? <span className="stale-flag">Stale</span> : null}
+        </span>
         <span className="chips">
           {control.mappings.map((mapping) => (
             <span key={`${mapping.csfCode}-${mapping.cisCode}`} className="chip">
@@ -86,9 +95,12 @@ function ControlRow({ control, framework }: { control: LibraryControl; framework
       <span className={`status status-${control.status}`}>{statusLabel(control.status)}</span>
       <span className="meta">
         <span>{control.owner}</span>
-        <span className={pastDue ? 'due past' : 'due'}>
+        <span className={control.stale ? 'due past' : 'due'}>
           Review {formatDate(control.reviewDue)}
-          {pastDue ? ' · past due' : ''}
+          {control.stale ? ' · past due' : ''}
+        </span>
+        <span className="counts">
+          {control.assessmentCount} assessments · {control.evidenceCount} evidence
         </span>
       </span>
     </Link>
@@ -116,11 +128,4 @@ export function formatDate(iso: string): string {
     day: 'numeric',
     year: 'numeric',
   })
-}
-
-function localToday(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
 }

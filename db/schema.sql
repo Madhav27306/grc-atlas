@@ -1,4 +1,4 @@
--- GRC Atlas phase 1. Local SQLite catalog and control library.
+-- GRC Atlas phase 1–2. Local SQLite catalog, control library, assessments, and evidence.
 -- NIST rows hold public-domain CSF 2.0 identifiers and short outcomes.
 -- CIS rows hold short titles plus original Atlas summaries, not the publication's descriptions.
 
@@ -57,3 +57,24 @@ CREATE TABLE control_mappings (
   note TEXT NOT NULL,
   UNIQUE (control_code, csf_subcategory_code, cis_safeguard_code)
 );
+
+CREATE TABLE assessments (
+  id INTEGER PRIMARY KEY,
+  control_code TEXT NOT NULL REFERENCES controls (code) ON DELETE CASCADE,
+  result TEXT NOT NULL CHECK (result IN ('pass', 'fail', 'partial', 'not_tested')),
+  assessor TEXT NOT NULL,
+  assessed_on TEXT NOT NULL CHECK (assessed_on GLOB '????-??-??')
+);
+
+CREATE INDEX assessments_control_code_idx ON assessments (control_code);
+
+CREATE TABLE evidence (
+  id INTEGER PRIMARY KEY,
+  control_code TEXT NOT NULL REFERENCES controls (code) ON DELETE CASCADE,
+  label TEXT NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('file', 'link')),
+  reference TEXT NOT NULL,
+  collected_on TEXT NOT NULL CHECK (collected_on GLOB '????-??-??')
+);
+
+CREATE INDEX evidence_control_code_idx ON evidence (control_code);

@@ -10,10 +10,30 @@ export type ClientResult<T> =
   | { status: 'error'; error: ApiError }
   | { status: 'aborted' }
 
-export async function requestJson(path: string, signal?: AbortSignal): Promise<ClientResult<unknown>> {
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+  accept?: string
+}
+
+export async function requestJson(path: string, options: RequestOptions = {}): Promise<ClientResult<unknown>> {
+  const headers: Record<string, string> = {
+    Accept: options.accept ?? 'application/json',
+  }
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
   let response: Response
   try {
-    response = await fetch(path, { signal, cache: 'no-store', headers: { Accept: 'application/json' } })
+    response = await fetch(path, {
+      method: options.method ?? 'GET',
+      signal: options.signal,
+      cache: 'no-store',
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    })
   } catch (error) {
     if (isAbort(error)) return { status: 'aborted' }
     return { status: 'error', error: { code: 'network', message: 'The catalog API could not be reached.' } }
@@ -21,6 +41,10 @@ export async function requestJson(path: string, signal?: AbortSignal): Promise<C
 
   if (!response.ok) {
     return { status: 'error', error: await readError(response) }
+  }
+
+  if (response.status === 204) {
+    return { status: 'success', data: null }
   }
 
   try {

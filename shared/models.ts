@@ -2,6 +2,14 @@ export const CONTROL_STATUSES = ['not_started', 'in_progress', 'implemented', 'n
 
 export type ControlStatus = (typeof CONTROL_STATUSES)[number]
 
+export const ASSESSMENT_RESULTS = ['pass', 'fail', 'partial', 'not_tested'] as const
+
+export type AssessmentResult = (typeof ASSESSMENT_RESULTS)[number]
+
+export const EVIDENCE_TYPES = ['file', 'link'] as const
+
+export type EvidenceType = (typeof EVIDENCE_TYPES)[number]
+
 export type FrameworkId = 'csf' | 'cis'
 
 export type MappingRef = {
@@ -18,6 +26,23 @@ export type MappingRef = {
   cisControlTitle: string
 }
 
+export type Assessment = {
+  id: number
+  controlCode: string
+  result: AssessmentResult
+  assessor: string
+  assessedOn: string
+}
+
+export type Evidence = {
+  id: number
+  controlCode: string
+  label: string
+  type: EvidenceType
+  reference: string
+  collectedOn: string
+}
+
 export type LibraryControl = {
   code: string
   title: string
@@ -25,7 +50,15 @@ export type LibraryControl = {
   owner: string
   status: ControlStatus
   reviewDue: string
+  stale: boolean
+  assessmentCount: number
+  evidenceCount: number
   mappings: MappingRef[]
+}
+
+export type ControlDetail = LibraryControl & {
+  assessments: Assessment[]
+  evidence: Evidence[]
 }
 
 export type CatalogStats = {
@@ -36,6 +69,9 @@ export type CatalogStats = {
   cisSafeguards: number
   controls: number
   mappings: number
+  assessments: number
+  evidence: number
+  staleControls: number
 }
 
 export type ControlListResult = {
@@ -88,6 +124,14 @@ export function isControlStatus(value: unknown): value is ControlStatus {
   return typeof value === 'string' && (CONTROL_STATUSES as readonly string[]).includes(value)
 }
 
+export function isAssessmentResult(value: unknown): value is AssessmentResult {
+  return typeof value === 'string' && (ASSESSMENT_RESULTS as readonly string[]).includes(value)
+}
+
+export function isEvidenceType(value: unknown): value is EvidenceType {
+  return typeof value === 'string' && (EVIDENCE_TYPES as readonly string[]).includes(value)
+}
+
 export function statusLabel(status: ControlStatus): string {
   switch (status) {
     case 'not_started':
@@ -101,8 +145,31 @@ export function statusLabel(status: ControlStatus): string {
   }
 }
 
+export function assessmentResultLabel(result: AssessmentResult): string {
+  switch (result) {
+    case 'pass':
+      return 'Pass'
+    case 'fail':
+      return 'Fail'
+    case 'partial':
+      return 'Partial'
+    case 'not_tested':
+      return 'Not tested'
+  }
+}
+
 export function isFrameworkId(value: unknown): value is FrameworkId {
   return value === 'csf' || value === 'cis'
+}
+
+export function isStaleReviewDue(reviewDue: string, today = localTodayIso()): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(reviewDue) && reviewDue < today
+}
+
+export function localTodayIso(now = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
 }
 
 const FUNCTION_ORDER = ['GV', 'ID', 'PR', 'DE', 'RS', 'RC'] as const

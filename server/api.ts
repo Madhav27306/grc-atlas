@@ -2,12 +2,21 @@ import { existsSync } from 'node:fs'
 import { DatabaseSync, type SQLOutputValue } from 'node:sqlite'
 import { join } from 'node:path'
 import {
+  isAssessmentResult,
   isControlStatus,
+  isEvidenceType,
   isFrameworkId,
+  isStaleReviewDue,
+  localTodayIso,
+  type Assessment,
+  type AssessmentResult,
   type CatalogStats,
   type CisCatalog,
+  type ControlDetail,
   type ControlListResult,
   type CsfCatalog,
+  type Evidence,
+  type EvidenceType,
   type FrameworkId,
   type LibraryControl,
   type MappingRef,
@@ -25,6 +34,7 @@ export type ApiResult<T> = { ok: true; status: number; body: T } | { ok: false; 
 type Row = Record<string, SQLOutputValue>
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+const CONTROL_CODE = /^[A-Z]+-\d+$/
 
 const LIBRARY_SQL = `
   SELECT
@@ -34,6 +44,8 @@ const LIBRARY_SQL = `
     c.owner AS owner,
     c.status AS status,
     c.review_due AS reviewDue,
+    (SELECT COUNT(*) FROM assessments AS a WHERE a.control_code = c.code) AS assessmentCount,
+    (SELECT COUNT(*) FROM evidence AS e WHERE e.control_code = c.code) AS evidenceCount,
     m.note AS note,
     s.code AS csfCode,
     s.title AS csfTitle,
@@ -55,21 +67,6 @@ const LIBRARY_SQL = `
   ORDER BY c.code, m.id
 `
 
-export function databasePath(): string {
-  return process.env.GRC_DB ?? join(process.cwd(), 'data', 'grc-atlas.sqlite')
-}
-
-export function listControls(framework: string | null): ApiResult<ControlListResult> {
-  const selected = framework ?? 'csf'
-  if (!isFrameworkId(selected)) {
-    return fail(400, 'Framework must be csf or cis.')
-  }
-  return withDatabase((db) => {
-    const controls = assembleControls(db.prepare(LIBRARY_SQL).all())
-    return ok({ framework: selected, stats: readStats(db), controls })
-  })
-}
-
 const CONTROL_SQL = `
   SELECT
     c.code AS code,
@@ -78,6 +75,8 @@ const CONTROL_SQL = `
     c.owner AS owner,
     c.status AS status,
     c.review_due AS reviewDue,
+    (SELECT COUNT(*) FROM assessments AS a WHERE a.control_code = c.code) AS assessmentCount,
+    (SELECT COUNT(*) FROM evidence AS e WHERE e.control_code = c.code) AS evidenceCount,
     m.note AS note,
     s.code AS csfCode,
     s.title AS csfTitle,
@@ -100,18 +99,43 @@ const CONTROL_SQL = `
   ORDER BY m.id
 `
 
-export function getControl(code: string): ApiResult<LibraryControl> {
-  if (!/^[A-Z]+-\d+$/.test(code)) return fail(400, 'Control code is not valid.')
+export function databasePath(): string {
+  return process.env.GRC_DB ?? join(process.cwd(), 'data', 'grc-atlas.sqlite')
+}
+
+export function todayIso(): string {
+  return process.env.GRC_TODAY ?? localTodayIso()
+}
+
+export function listControls(framework: string | null): ApiResult<ControlListResult> {
+  const selected = framework ?? 'csf'
+  if (!isFrameworkId(selected)) {
+    return fail(400, 'Framework must be csf or cis.')
+  }
   return withDatabase((db) => {
-    const controls = assembleControls(db.prepare(CONTROL_SQL).all(code))
+    const today = todayIso()
+    const controls = assembleControls(db.prepare(LIBRARY_SQL).all(), today)
+    return ok({ framework: selected, stats: readStats(db, today), controls })
+  })
+}
+
+export function getControl(code: string): ApiResult<ControlDetail> {
+  if (!CONTROL_CODE.test(code)) return fail(400, 'Control code is not valid.')
+  return withDatabase((db) => {
+    const today = todayIso()
+    const controls = assembleControls(db.prepare(CONTROL_SQL).all(code), today)
     const control = controls[0]
     if (!control) return fail(404, `No control named ${code}.`)
-    return ok(control)
+    return ok({
+      ...control,
+      assessments: listAssessmentsFor(db, code),
+      evidence: listEvidenceFor(db, code),
+    })
   })
 }
 
 export function catalogStats(): ApiResult<CatalogStats> {
-  return withDatabase((db) => ok(readStats(db)))
+  return withDatabase((db) => ok(readStats(db, todayIso())))
 }
 
 export function csfCatalog(): ApiResult<CsfCatalog> {
@@ -157,7 +181,191 @@ export function cisCatalog(): ApiResult<CisCatalog> {
   })
 }
 
-function assembleControls(rows: Row[]): LibraryControl[] {
+export function createAssessment(controlCode: string, body: unknown): ApiResult<Assessment> {
+  if (!CONTROL_CODE.test(controlCode)) return fail(400, 'Control code is not valid.')
+  const parsed = parseAssessmentInput(body)
+  if (!parsed.ok) return fail(400, parsed.error)
+  return withDatabase((db) => {
+    if (!controlExists(db, controlCode)) return fail(404, `No control named ${controlCode}.`)
+    const result = db
+      .prepare(
+        `INSERT INTO assessments (control_code, result, assessor, assessed_on)
+         VALUES (?, ?, ?, ?)
+         RETURNING id, control_code AS controlCode, result, assessor, assessed_on AS assessedOn`,
+      )
+      .get(controlCode, parsed.value.result, parsed.value.assessor, parsed.value.assessedOn)
+    if (!result) return fail(500, 'Assessment could not be created.')
+    return ok(assessmentFrom(result as Row), 201)
+  })
+}
+
+export function updateAssessment(id: number, body: unknown): ApiResult<Assessment> {
+  if (!Number.isInteger(id) || id < 1) return fail(400, 'Assessment id is not valid.')
+  const parsed = parseAssessmentInput(body)
+  if (!parsed.ok) return fail(400, parsed.error)
+  return withDatabase((db) => {
+    const result = db
+      .prepare(
+        `UPDATE assessments
+         SET result = ?, assessor = ?, assessed_on = ?
+         WHERE id = ?
+         RETURNING id, control_code AS controlCode, result, assessor, assessed_on AS assessedOn`,
+      )
+      .get(parsed.value.result, parsed.value.assessor, parsed.value.assessedOn, id)
+    if (!result) return fail(404, `No assessment with id ${id}.`)
+    return ok(assessmentFrom(result as Row))
+  })
+}
+
+export function deleteAssessment(id: number): ApiResult<{ id: number }> {
+  if (!Number.isInteger(id) || id < 1) return fail(400, 'Assessment id is not valid.')
+  return withDatabase((db) => {
+    const existing = db.prepare('SELECT id FROM assessments WHERE id = ?').get(id)
+    if (!existing) return fail(404, `No assessment with id ${id}.`)
+    db.prepare('DELETE FROM assessments WHERE id = ?').run(id)
+    return ok({ id })
+  })
+}
+
+export function createEvidence(controlCode: string, body: unknown): ApiResult<Evidence> {
+  if (!CONTROL_CODE.test(controlCode)) return fail(400, 'Control code is not valid.')
+  const parsed = parseEvidenceInput(body)
+  if (!parsed.ok) return fail(400, parsed.error)
+  return withDatabase((db) => {
+    if (!controlExists(db, controlCode)) return fail(404, `No control named ${controlCode}.`)
+    const result = db
+      .prepare(
+        `INSERT INTO evidence (control_code, label, type, reference, collected_on)
+         VALUES (?, ?, ?, ?, ?)
+         RETURNING id, control_code AS controlCode, label, type, reference, collected_on AS collectedOn`,
+      )
+      .get(
+        controlCode,
+        parsed.value.label,
+        parsed.value.type,
+        parsed.value.reference,
+        parsed.value.collectedOn,
+      )
+    if (!result) return fail(500, 'Evidence could not be created.')
+    return ok(evidenceFrom(result as Row), 201)
+  })
+}
+
+export function updateEvidence(id: number, body: unknown): ApiResult<Evidence> {
+  if (!Number.isInteger(id) || id < 1) return fail(400, 'Evidence id is not valid.')
+  const parsed = parseEvidenceInput(body)
+  if (!parsed.ok) return fail(400, parsed.error)
+  return withDatabase((db) => {
+    const result = db
+      .prepare(
+        `UPDATE evidence
+         SET label = ?, type = ?, reference = ?, collected_on = ?
+         WHERE id = ?
+         RETURNING id, control_code AS controlCode, label, type, reference, collected_on AS collectedOn`,
+      )
+      .get(parsed.value.label, parsed.value.type, parsed.value.reference, parsed.value.collectedOn, id)
+    if (!result) return fail(404, `No evidence with id ${id}.`)
+    return ok(evidenceFrom(result as Row))
+  })
+}
+
+export function deleteEvidence(id: number): ApiResult<{ id: number }> {
+  if (!Number.isInteger(id) || id < 1) return fail(400, 'Evidence id is not valid.')
+  return withDatabase((db) => {
+    const existing = db.prepare('SELECT id FROM evidence WHERE id = ?').get(id)
+    if (!existing) return fail(404, `No evidence with id ${id}.`)
+    db.prepare('DELETE FROM evidence WHERE id = ?').run(id)
+    return ok({ id })
+  })
+}
+
+export function exportAuditCsv(): ApiResult<string> {
+  return withDatabase((db) => {
+    const today = todayIso()
+    const rows = db
+      .prepare(
+        `SELECT
+           c.code AS controlCode,
+           c.title AS controlTitle,
+           c.owner AS owner,
+           c.status AS status,
+           c.review_due AS reviewDue,
+           (
+             SELECT a.result
+             FROM assessments AS a
+             WHERE a.control_code = c.code
+             ORDER BY a.assessed_on DESC, a.id DESC
+             LIMIT 1
+           ) AS latestResult,
+           (
+             SELECT a.assessor
+             FROM assessments AS a
+             WHERE a.control_code = c.code
+             ORDER BY a.assessed_on DESC, a.id DESC
+             LIMIT 1
+           ) AS latestAssessor,
+           (
+             SELECT a.assessed_on
+             FROM assessments AS a
+             WHERE a.control_code = c.code
+             ORDER BY a.assessed_on DESC, a.id DESC
+             LIMIT 1
+           ) AS latestAssessedOn,
+           e.id AS evidenceId,
+           e.label AS evidenceLabel,
+           e.type AS evidenceType,
+           e.reference AS evidenceReference,
+           e.collected_on AS evidenceCollectedOn
+         FROM controls AS c
+         LEFT JOIN evidence AS e ON e.control_code = c.code
+         ORDER BY c.code, e.id`,
+      )
+      .all()
+
+    const header = [
+      'control_code',
+      'control_title',
+      'owner',
+      'status',
+      'review_due',
+      'stale',
+      'latest_assessment_result',
+      'latest_assessor',
+      'latest_assessed_on',
+      'evidence_id',
+      'evidence_label',
+      'evidence_type',
+      'evidence_reference',
+      'evidence_collected_on',
+    ]
+
+    const lines = [header.join(',')]
+    for (const row of rows) {
+      const reviewDue = text(row as Row, 'reviewDue')
+      lines.push(
+        [
+          csvCell(text(row as Row, 'controlCode')),
+          csvCell(text(row as Row, 'controlTitle')),
+          csvCell(text(row as Row, 'owner')),
+          csvCell(text(row as Row, 'status')),
+          csvCell(reviewDue),
+          csvCell(isStaleReviewDue(reviewDue, today) ? 'yes' : 'no'),
+          csvCell(optionalText(row as Row, 'latestResult')),
+          csvCell(optionalText(row as Row, 'latestAssessor')),
+          csvCell(optionalText(row as Row, 'latestAssessedOn')),
+          csvCell(optionalInteger(row as Row, 'evidenceId')),
+          csvCell(optionalText(row as Row, 'evidenceLabel')),
+          csvCell(optionalText(row as Row, 'evidenceType')),
+          csvCell(optionalText(row as Row, 'evidenceReference')),
+          csvCell(optionalText(row as Row, 'evidenceCollectedOn')),
+        ].join(','),
+      )
+    }
+    return ok(`${lines.join('\n')}\n`)
+  })
+}
+
+function assembleControls(rows: Row[], today: string): LibraryControl[] {
   const controls: LibraryControl[] = []
   const index = new Map<string, LibraryControl>()
   for (const row of rows) {
@@ -175,6 +383,9 @@ function assembleControls(rows: Row[]): LibraryControl[] {
         owner: text(row, 'owner'),
         status,
         reviewDue,
+        stale: isStaleReviewDue(reviewDue, today),
+        assessmentCount: integer(row, 'assessmentCount'),
+        evidenceCount: integer(row, 'evidenceCount'),
         mappings: [],
       }
       index.set(code, control)
@@ -183,6 +394,55 @@ function assembleControls(rows: Row[]): LibraryControl[] {
     control.mappings.push(mappingFrom(row))
   }
   return controls
+}
+
+function listAssessmentsFor(db: DatabaseSync, controlCode: string): Assessment[] {
+  const rows = db
+    .prepare(
+      `SELECT id, control_code AS controlCode, result, assessor, assessed_on AS assessedOn
+       FROM assessments
+       WHERE control_code = ?
+       ORDER BY assessed_on DESC, id DESC`,
+    )
+    .all(controlCode)
+  return rows.map((row) => assessmentFrom(row as Row))
+}
+
+function listEvidenceFor(db: DatabaseSync, controlCode: string): Evidence[] {
+  const rows = db
+    .prepare(
+      `SELECT id, control_code AS controlCode, label, type, reference, collected_on AS collectedOn
+       FROM evidence
+       WHERE control_code = ?
+       ORDER BY collected_on DESC, id DESC`,
+    )
+    .all(controlCode)
+  return rows.map((row) => evidenceFrom(row as Row))
+}
+
+function assessmentFrom(row: Row): Assessment {
+  const result = text(row, 'result')
+  if (!isAssessmentResult(result)) throw new Error(`Unexpected assessment result ${result}.`)
+  return {
+    id: integer(row, 'id'),
+    controlCode: text(row, 'controlCode'),
+    result,
+    assessor: text(row, 'assessor'),
+    assessedOn: text(row, 'assessedOn'),
+  }
+}
+
+function evidenceFrom(row: Row): Evidence {
+  const type = text(row, 'type')
+  if (!isEvidenceType(type)) throw new Error(`Unexpected evidence type ${type}.`)
+  return {
+    id: integer(row, 'id'),
+    controlCode: text(row, 'controlCode'),
+    label: text(row, 'label'),
+    type,
+    reference: text(row, 'reference'),
+    collectedOn: text(row, 'collectedOn'),
+  }
 }
 
 function mappingFrom(row: Row): MappingRef {
@@ -263,7 +523,7 @@ function assembleCis(rows: Row[]): CisCatalog['controls'] {
   return controls
 }
 
-function readStats(db: DatabaseSync): CatalogStats {
+function readStats(db: DatabaseSync, today: string): CatalogStats {
   const row = db
     .prepare(
       `SELECT
@@ -273,9 +533,12 @@ function readStats(db: DatabaseSync): CatalogStats {
          (SELECT COUNT(*) FROM cis_controls) AS cisControls,
          (SELECT COUNT(*) FROM cis_safeguards) AS cisSafeguards,
          (SELECT COUNT(*) FROM controls) AS controls,
-         (SELECT COUNT(*) FROM control_mappings) AS mappings`,
+         (SELECT COUNT(*) FROM control_mappings) AS mappings,
+         (SELECT COUNT(*) FROM assessments) AS assessments,
+         (SELECT COUNT(*) FROM evidence) AS evidence,
+         (SELECT COUNT(*) FROM controls WHERE review_due < ?) AS staleControls`,
     )
-    .get()
+    .get(today)
   if (!row) throw new Error('Catalog stats could not be read.')
   return {
     csfFunctions: integer(row, 'csfFunctions'),
@@ -285,7 +548,74 @@ function readStats(db: DatabaseSync): CatalogStats {
     cisSafeguards: integer(row, 'cisSafeguards'),
     controls: integer(row, 'controls'),
     mappings: integer(row, 'mappings'),
+    assessments: integer(row, 'assessments'),
+    evidence: integer(row, 'evidence'),
+    staleControls: integer(row, 'staleControls'),
   }
+}
+
+function parseAssessmentInput(
+  body: unknown,
+): { ok: true; value: { result: AssessmentResult; assessor: string; assessedOn: string } } | { ok: false; error: string } {
+  if (!isRecord(body)) return { ok: false, error: 'Assessment body must be a JSON object.' }
+  if (!isAssessmentResult(body.result)) {
+    return { ok: false, error: 'Assessment result must be pass, fail, partial, or not_tested.' }
+  }
+  if (typeof body.assessor !== 'string' || body.assessor.trim() === '') {
+    return { ok: false, error: 'Assessor is required.' }
+  }
+  if (typeof body.assessedOn !== 'string' || !ISO_DATE.test(body.assessedOn)) {
+    return { ok: false, error: 'Assessment date must be YYYY-MM-DD.' }
+  }
+  return {
+    ok: true,
+    value: {
+      result: body.result,
+      assessor: body.assessor.trim(),
+      assessedOn: body.assessedOn,
+    },
+  }
+}
+
+function parseEvidenceInput(
+  body: unknown,
+):
+  | { ok: true; value: { label: string; type: EvidenceType; reference: string; collectedOn: string } }
+  | { ok: false; error: string } {
+  if (!isRecord(body)) return { ok: false, error: 'Evidence body must be a JSON object.' }
+  if (typeof body.label !== 'string' || body.label.trim() === '') {
+    return { ok: false, error: 'Evidence label is required.' }
+  }
+  if (!isEvidenceType(body.type)) {
+    return { ok: false, error: 'Evidence type must be file or link.' }
+  }
+  if (typeof body.reference !== 'string' || body.reference.trim() === '') {
+    return { ok: false, error: 'Evidence reference is required.' }
+  }
+  if (typeof body.collectedOn !== 'string' || !ISO_DATE.test(body.collectedOn)) {
+    return { ok: false, error: 'Collection date must be YYYY-MM-DD.' }
+  }
+  return {
+    ok: true,
+    value: {
+      label: body.label.trim(),
+      type: body.type,
+      reference: body.reference.trim(),
+      collectedOn: body.collectedOn,
+    },
+  }
+}
+
+function controlExists(db: DatabaseSync, code: string): boolean {
+  return Boolean(db.prepare('SELECT 1 AS ok FROM controls WHERE code = ?').get(code))
+}
+
+function csvCell(value: string | number): string {
+  const textValue = String(value)
+  if (/[",\n\r]/.test(textValue)) {
+    return `"${textValue.replaceAll('"', '""')}"`
+  }
+  return textValue
 }
 
 function withDatabase<T>(read: (db: DatabaseSync) => T): T {
@@ -316,11 +646,30 @@ function text(row: Row, key: string): string {
   return value
 }
 
+function optionalText(row: Row, key: string): string {
+  const value = row[key]
+  if (value === null || value === undefined) return ''
+  if (typeof value !== 'string') throw new Error(`Expected text for ${key}.`)
+  return value
+}
+
+function optionalInteger(row: Row, key: string): string {
+  const value = row[key]
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'bigint') return String(Number(value))
+  if (typeof value === 'number' && Number.isInteger(value)) return String(value)
+  throw new Error(`Expected integer for ${key}.`)
+}
+
 function integer(row: Row, key: string): number {
   const value = row[key]
   if (typeof value === 'bigint') return Number(value)
   if (typeof value !== 'number' || !Number.isInteger(value)) throw new Error(`Expected integer for ${key}.`)
   return value
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export type { FrameworkId }
