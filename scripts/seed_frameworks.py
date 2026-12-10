@@ -15,6 +15,7 @@ DB_PATH = ROOT / "data" / "grc-atlas.sqlite"
 STATUSES = {"not_started", "in_progress", "implemented", "needs_review"}
 ASSESSMENT_RESULTS = {"pass", "fail", "partial", "not_tested"}
 EVIDENCE_TYPES = {"file", "link"}
+VENDOR_STATUSES = {"active", "under_review", "exiting", "inactive"}
 
 
 def load_library(path: Path) -> list[dict[str, object]]:
@@ -34,10 +35,35 @@ def load_phase2(path: Path) -> tuple[list[dict[str, object]], list[dict[str, obj
     return assessments, evidence
 
 
+def load_vendors(path: Path) -> dict[str, object]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    for key in ("questions", "vendors", "reviews", "notes"):
+        if not isinstance(payload.get(key), list):
+            raise ValueError(f"vendors seed missing {key} list")
+    return payload
+
+
 def require_iso_date(value: str, label: str) -> str:
     if len(value) != 10 or value[4] != "-" or value[7] != "-":
         raise ValueError(f"{label} is not YYYY-MM-DD")
     return value
+
+
+def tier_from_score(score: float) -> str:
+    if score >= 80:
+        return "low"
+    if score >= 50:
+        return "medium"
+    return "high"
+
+
+def score_answers(answers: dict[str, int], weights: dict[str, float]) -> tuple[float, str]:
+    if set(answers) != set(weights):
+        raise ValueError("review answers must cover every questionnaire question exactly once")
+    weight_total = sum(weights.values())
+    earned = sum((rating / 5.0) * weights[code] for code, rating in answers.items())
+    score = round((1000.0 * earned) / weight_total) / 10.0
+    return score, tier_from_score(score)
 
 
 def seed() -> None:
@@ -45,6 +71,13 @@ def seed() -> None:
     cis = load_cis_v8(SOURCE / "cis_controls_v8_titles.txt")
     library = load_library(SOURCE / "control_library.json")
     assessments, evidence_rows = load_phase2(SOURCE / "phase2_records.json")
+    vendors_payload = load_vendors(SOURCE / "vendors.json")
+    questions = vendors_payload["questions"]
+    vendors = vendors_payload["vendors"]
+    reviews = vendors_payload["reviews"]
+    notes = vendors_payload["notes"]
+    assert isinstance(questions, list) and isinstance(vendors, list)
+    assert isinstance(reviews, list) and isinstance(notes, list)
 
     csf_codes = {row.code for row in nist.subcategories}
     cis_codes = {row.code for row in cis.safeguards}
@@ -156,6 +189,113 @@ def seed() -> None:
                 (control_code, label, evidence_type, reference, collected_on),
             )
 
+        question_weights: dict[str, float] = {}
+        seen_vendors: set[str] = set()
+        for question in questions:
+            if not isinstance(question, dict):
+                raise ValueError("questionnaire question must be an object")
+            code = str(question["code"])
+            prompt = str(question["prompt"]).strip()
+            category = str(question["category"]).strip()
+            weight = float(question["weight"])
+            sort_order = int(question["sortOrder"])
+            if code in question_weights:
+                raise ValueError(f"duplicate question {code}")
+            if prompt == "" or category == "" or weight <= 0:
+                raise ValueError(f"question {code} is incomplete")
+            question_weights[code] = weight
+            connection.execute(
+                """
+                INSERT INTO questionnaire_questions (code, prompt, category, weight, sort_order)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (code, prompt, category, weight, sort_order),
+            )
+
+        for vendor in vendors:
+            if not isinstance(vendor, dict):
+                raise ValueError("vendor must be an object")
+            code = str(vendor["code"])
+            status = str(vendor["status"])
+            renewal_due = require_iso_date(str(vendor["renewalDue"]), f"{code} renewal date")
+            if code in seen_vendors:
+                raise ValueError(f"duplicate vendor {code}")
+            if status not in VENDOR_STATUSES:
+                raise ValueError(f"{code} has unknown status {status}")
+            seen_vendors.add(code)
+            connection.execute(
+                """
+                INSERT INTO vendors (code, name, service, owner, status, renewal_due, website)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    code,
+                    str(vendor["name"]).strip(),
+                    str(vendor["service"]).strip(),
+                    str(vendor["owner"]).strip(),
+                    status,
+                    renewal_due,
+                    str(vendor.get("website", "")).strip(),
+                ),
+            )
+
+        answer_count = 0
+        for review in reviews:
+            if not isinstance(review, dict):
+                raise ValueError("vendor review must be an object")
+            vendor_code = str(review["vendorCode"])
+            reviewer = str(review["reviewer"]).strip()
+            reviewed_on = require_iso_date(str(review["reviewedOn"]), f"{vendor_code} review date")
+            summary = str(review.get("summary", "")).strip()
+            answers = review.get("answers")
+            if vendor_code not in seen_vendors:
+                raise ValueError(f"review references unknown vendor {vendor_code}")
+            if reviewer == "":
+                raise ValueError(f"{vendor_code} review needs a reviewer")
+            if not isinstance(answers, dict):
+                raise ValueError(f"{vendor_code} review answers must be an object")
+            ratings = {str(code): int(rating) for code, rating in answers.items()}
+            for rating in ratings.values():
+                if rating < 0 or rating > 5:
+                    raise ValueError(f"{vendor_code} review rating out of range")
+            score, tier = score_answers(ratings, question_weights)
+            cursor = connection.execute(
+                """
+                INSERT INTO vendor_reviews (vendor_code, reviewer, reviewed_on, score, tier, summary)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (vendor_code, reviewer, reviewed_on, score, tier, summary),
+            )
+            review_id = cursor.lastrowid
+            for question_code, rating in ratings.items():
+                connection.execute(
+                    """
+                    INSERT INTO vendor_review_answers (review_id, question_code, rating)
+                    VALUES (?, ?, ?)
+                    """,
+                    (review_id, question_code, rating),
+                )
+                answer_count += 1
+
+        for note in notes:
+            if not isinstance(note, dict):
+                raise ValueError("due diligence note must be an object")
+            vendor_code = str(note["vendorCode"])
+            author = str(note["author"]).strip()
+            noted_on = require_iso_date(str(note["notedOn"]), f"{vendor_code} note date")
+            body = str(note["body"]).strip()
+            if vendor_code not in seen_vendors:
+                raise ValueError(f"note references unknown vendor {vendor_code}")
+            if author == "" or body == "":
+                raise ValueError(f"{vendor_code} note needs an author and body")
+            connection.execute(
+                """
+                INSERT INTO due_diligence_notes (vendor_code, author, noted_on, body)
+                VALUES (?, ?, ?, ?)
+                """,
+                (vendor_code, author, noted_on, body),
+            )
+
         connection.commit()
         counts = connection.execute(
             """
@@ -168,13 +308,33 @@ def seed() -> None:
               (SELECT COUNT(*) FROM controls),
               (SELECT COUNT(*) FROM control_mappings),
               (SELECT COUNT(*) FROM assessments),
-              (SELECT COUNT(*) FROM evidence)
+              (SELECT COUNT(*) FROM evidence),
+              (SELECT COUNT(*) FROM questionnaire_questions),
+              (SELECT COUNT(*) FROM vendors),
+              (SELECT COUNT(*) FROM vendor_reviews),
+              (SELECT COUNT(*) FROM vendor_review_answers),
+              (SELECT COUNT(*) FROM due_diligence_notes)
             """
         ).fetchone()
     finally:
         connection.close()
 
-    expected = (6, 22, 106, 18, 153, len(library), mapping_count, len(assessments), len(evidence_rows))
+    expected = (
+        6,
+        22,
+        106,
+        18,
+        153,
+        len(library),
+        mapping_count,
+        len(assessments),
+        len(evidence_rows),
+        len(questions),
+        len(vendors),
+        len(reviews),
+        answer_count,
+        len(notes),
+    )
     if counts != expected:
         raise SystemExit(f"unexpected row counts: {counts} expected {expected}")
 
@@ -183,6 +343,8 @@ def seed() -> None:
     print(f"Seeded control library: {counts[5]} controls, {counts[6]} mappings")
     print(f"Seeded assessments: {counts[7]}")
     print(f"Seeded evidence: {counts[8]}")
+    print(f"Seeded vendor questionnaire: {counts[9]} questions")
+    print(f"Seeded vendors: {counts[10]} vendors, {counts[11]} reviews, {counts[13]} notes")
     print(f"Database: {DB_PATH.relative_to(ROOT)}")
 
 

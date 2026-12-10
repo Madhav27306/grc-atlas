@@ -15,6 +15,20 @@ import {
   updateEvidence,
   type ApiResult,
 } from './api.ts'
+import {
+  createDueDiligenceNote,
+  createVendor,
+  createVendorReview,
+  deleteDueDiligenceNote,
+  deleteVendor,
+  deleteVendorReview,
+  getQuestionnaire,
+  getVendor,
+  listVendors,
+  updateDueDiligenceNote,
+  updateVendor,
+  updateVendorReview,
+} from './vendors.ts'
 
 export function grcApiPlugin(): Plugin {
   return {
@@ -68,6 +82,11 @@ async function route(req: IncomingMessage, url: URL): Promise<RouteResult> {
   const controlEvidence = /^\/api\/controls\/([A-Za-z0-9-]+)\/evidence$/.exec(url.pathname)
   const assessment = /^\/api\/assessments\/(\d+)$/.exec(url.pathname)
   const evidence = /^\/api\/evidence\/(\d+)$/.exec(url.pathname)
+  const vendor = /^\/api\/vendors\/([A-Za-z0-9-]+)$/.exec(url.pathname)
+  const vendorReviews = /^\/api\/vendors\/([A-Za-z0-9-]+)\/reviews$/.exec(url.pathname)
+  const vendorNotes = /^\/api\/vendors\/([A-Za-z0-9-]+)\/notes$/.exec(url.pathname)
+  const review = /^\/api\/reviews\/(\d+)$/.exec(url.pathname)
+  const note = /^\/api\/notes\/(\d+)$/.exec(url.pathname)
 
   if (method === 'GET' && url.pathname === '/api/controls') return listControls(url.searchParams.get('framework'))
   if (method === 'GET' && control?.[1]) return getControl(control[1])
@@ -98,6 +117,19 @@ async function route(req: IncomingMessage, url: URL): Promise<RouteResult> {
   if (method === 'DELETE' && evidence?.[1]) {
     return deleteEvidence(Number(evidence[1]))
   }
+
+  if (method === 'GET' && url.pathname === '/api/vendors') return listVendors()
+  if (method === 'POST' && url.pathname === '/api/vendors') return createVendor(await readBody(req))
+  if (method === 'GET' && vendor?.[1]) return getVendor(vendor[1])
+  if (method === 'PUT' && vendor?.[1]) return updateVendor(vendor[1], await readBody(req))
+  if (method === 'DELETE' && vendor?.[1]) return deleteVendor(vendor[1])
+  if (method === 'GET' && url.pathname === '/api/questionnaire') return getQuestionnaire()
+  if (method === 'POST' && vendorReviews?.[1]) return createVendorReview(vendorReviews[1], await readBody(req))
+  if (method === 'PUT' && review?.[1]) return updateVendorReview(Number(review[1]), await readBody(req))
+  if (method === 'DELETE' && review?.[1]) return deleteVendorReview(Number(review[1]))
+  if (method === 'POST' && vendorNotes?.[1]) return createDueDiligenceNote(vendorNotes[1], await readBody(req))
+  if (method === 'PUT' && note?.[1]) return updateDueDiligenceNote(Number(note[1]), await readBody(req))
+  if (method === 'DELETE' && note?.[1]) return deleteDueDiligenceNote(Number(note[1]))
 
   if (method === 'GET') return { ok: false, status: 404, error: 'Unknown catalog endpoint.' }
   if (['POST', 'PUT', 'DELETE'].includes(method)) {

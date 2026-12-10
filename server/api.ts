@@ -618,7 +618,7 @@ function csvCell(value: string | number): string {
   return textValue
 }
 
-function withDatabase<T>(read: (db: DatabaseSync) => T): T {
+export function withDatabase<T>(read: (db: DatabaseSync) => T): T {
   const path = databasePath()
   if (!existsSync(path)) {
     throw new CatalogMissingError('Catalog file is missing. Run npm run db:seed.')
@@ -632,11 +632,11 @@ function withDatabase<T>(read: (db: DatabaseSync) => T): T {
   }
 }
 
-function ok<T>(body: T, status = 200): ApiResult<T> {
+export function ok<T>(body: T, status = 200): ApiResult<T> {
   return { ok: true, status, body }
 }
 
-function fail(status: number, error: string): ApiResult<never> {
+export function fail(status: number, error: string): ApiResult<never> {
   return { ok: false, status, error }
 }
 

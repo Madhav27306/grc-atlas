@@ -1,4 +1,4 @@
--- GRC Atlas phase 1–2. Local SQLite catalog, control library, assessments, and evidence.
+-- GRC Atlas phase 1–3. Local SQLite catalog, control library, assessments, evidence, and vendor risk.
 -- NIST rows hold public-domain CSF 2.0 identifiers and short outcomes.
 -- CIS rows hold short titles plus original Atlas summaries, not the publication's descriptions.
 
@@ -78,3 +78,51 @@ CREATE TABLE evidence (
 );
 
 CREATE INDEX evidence_control_code_idx ON evidence (control_code);
+
+CREATE TABLE vendors (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  service TEXT NOT NULL,
+  owner TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('active', 'under_review', 'exiting', 'inactive')),
+  renewal_due TEXT NOT NULL CHECK (renewal_due GLOB '????-??-??'),
+  website TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE questionnaire_questions (
+  code TEXT PRIMARY KEY,
+  prompt TEXT NOT NULL,
+  category TEXT NOT NULL,
+  weight REAL NOT NULL CHECK (weight > 0),
+  sort_order INTEGER NOT NULL
+);
+
+CREATE TABLE vendor_reviews (
+  id INTEGER PRIMARY KEY,
+  vendor_code TEXT NOT NULL REFERENCES vendors (code) ON DELETE CASCADE,
+  reviewer TEXT NOT NULL,
+  reviewed_on TEXT NOT NULL CHECK (reviewed_on GLOB '????-??-??'),
+  score REAL NOT NULL CHECK (score >= 0 AND score <= 100),
+  tier TEXT NOT NULL CHECK (tier IN ('low', 'medium', 'high')),
+  summary TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX vendor_reviews_vendor_code_idx ON vendor_reviews (vendor_code);
+
+CREATE TABLE vendor_review_answers (
+  id INTEGER PRIMARY KEY,
+  review_id INTEGER NOT NULL REFERENCES vendor_reviews (id) ON DELETE CASCADE,
+  question_code TEXT NOT NULL REFERENCES questionnaire_questions (code),
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 0 AND 5),
+  UNIQUE (review_id, question_code)
+);
+
+CREATE TABLE due_diligence_notes (
+  id INTEGER PRIMARY KEY,
+  vendor_code TEXT NOT NULL REFERENCES vendors (code) ON DELETE CASCADE,
+  author TEXT NOT NULL,
+  noted_on TEXT NOT NULL CHECK (noted_on GLOB '????-??-??'),
+  body TEXT NOT NULL
+);
+
+CREATE INDEX due_diligence_notes_vendor_code_idx ON due_diligence_notes (vendor_code);

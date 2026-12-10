@@ -388,6 +388,131 @@ button.danger {
   word-break: break-all;
 }
 
+.facts-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tier-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.tier {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tier-low {
+  background: #dcfce7;
+  color: var(--ok);
+}
+
+.tier-medium {
+  background: #ffedd5;
+  color: var(--review);
+}
+
+.tier-high {
+  background: #fee2e2;
+  color: var(--warn);
+}
+
+.tier-none {
+  background: #eef2f4;
+  color: #3f4c57;
+}
+
+.status-vendor-active {
+  background: #dcfce7;
+  color: var(--ok);
+}
+
+.status-vendor-under_review {
+  background: #ffedd5;
+  color: var(--review);
+}
+
+.status-vendor-exiting {
+  background: #fee2e2;
+  color: var(--warn);
+}
+
+.status-vendor-inactive {
+  background: #eef2f4;
+  color: #3f4c57;
+}
+
+.vendor-row {
+  grid-template-columns: 92px minmax(0, 1fr) 140px minmax(140px, 200px);
+}
+
+.review-form .full,
+.record-form .full {
+  grid-column: 1 / -1;
+}
+
+.question-field {
+  gap: 8px !important;
+}
+
+.question-prompt {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.4;
+}
+
+.note-body {
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.answer-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.answer-table th,
+.answer-table td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.answer-table th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.record-form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+  text-transform: none;
+  letter-spacing: normal;
+  font: inherit;
+  font-weight: 500;
+}
+
+.review-record {
+  align-items: stretch;
+}
+
 .group {
   padding-top: 8px;
 }
@@ -636,6 +761,7 @@ button.danger {
 
   .control-row,
   .facts,
+  .facts-four,
   .pair,
   .record-form {
     grid-template-columns: 1fr;

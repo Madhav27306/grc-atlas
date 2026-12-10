@@ -1,0 +1,248 @@
+{
+  "questions": [
+    {
+      "code": "Q-01",
+      "prompt": "Does the vendor maintain a documented information security policy reviewed at least annually?",
+      "category": "Governance",
+      "weight": 1.5,
+      "sortOrder": 1
+    },
+    {
+      "code": "Q-02",
+      "prompt": "Are production systems covered by multi-factor authentication for privileged and remote access?",
+      "category": "Access",
+      "weight": 2,
+      "sortOrder": 2
+    },
+    {
+      "code": "Q-03",
+      "prompt": "Is customer data encrypted in transit with modern TLS and at rest with managed keys?",
+      "category": "Data protection",
+      "weight": 2,
+      "sortOrder": 3
+    },
+    {
+      "code": "Q-04",
+      "prompt": "Does the vendor run vulnerability scanning and remediate critical findings on a defined SLA?",
+      "category": "Vulnerability",
+      "weight": 1.5,
+      "sortOrder": 4
+    },
+    {
+      "code": "Q-05",
+      "prompt": "Is there an incident response plan with customer notification commitments?",
+      "category": "Incident response",
+      "weight": 1.5,
+      "sortOrder": 5
+    },
+    {
+      "code": "Q-06",
+      "prompt": "Are subprocessors and fourth parties inventoried and bound by written security terms?",
+      "category": "Supply chain",
+      "weight": 1,
+      "sortOrder": 6
+    },
+    {
+      "code": "Q-07",
+      "prompt": "Does the vendor complete independent assurance (SOC 2, ISO 27001, or equivalent) for the in-scope service?",
+      "category": "Assurance",
+      "weight": 2,
+      "sortOrder": 7
+    },
+    {
+      "code": "Q-08",
+      "prompt": "Are backups tested for restore within the recovery objectives that support this engagement?",
+      "category": "Resilience",
+      "weight": 1.5,
+      "sortOrder": 8
+    }
+  ],
+  "vendors": [
+    {
+      "code": "VND-001",
+      "name": "Northwind Cloud Backup",
+      "service": "Managed backup and restore",
+      "owner": "IT Operations",
+      "status": "active",
+      "renewalDue": "2027-03-15",
+      "website": "https://northwind.example/backup"
+    },
+    {
+      "code": "VND-002",
+      "name": "Harbor HR Suite",
+      "service": "HRIS and payroll processing",
+      "owner": "People Ops",
+      "status": "under_review",
+      "renewalDue": "2026-11-30",
+      "website": "https://harbor.example/hr"
+    },
+    {
+      "code": "VND-003",
+      "name": "Lumen Analytics",
+      "service": "Product analytics pipeline",
+      "owner": "Data Protection",
+      "status": "active",
+      "renewalDue": "2027-08-01",
+      "website": "https://lumen.example/analytics"
+    },
+    {
+      "code": "VND-004",
+      "name": "Cedar Support Desk",
+      "service": "Outsourced tier-1 support",
+      "owner": "Customer Success",
+      "status": "active",
+      "renewalDue": "2026-10-15",
+      "website": "https://cedar.example/support"
+    },
+    {
+      "code": "VND-005",
+      "name": "Atlas Identity Broker",
+      "service": "SSO and workforce identity",
+      "owner": "Security Engineering",
+      "status": "active",
+      "renewalDue": "2027-01-20",
+      "website": "https://atlas-id.example"
+    },
+    {
+      "code": "VND-006",
+      "name": "Parcel Logistics API",
+      "service": "Shipping label and tracking API",
+      "owner": "Engineering",
+      "status": "exiting",
+      "renewalDue": "2026-12-20",
+      "website": "https://parcel.example/api"
+    }
+  ],
+  "reviews": [
+    {
+      "vendorCode": "VND-001",
+      "reviewer": "Morgan Patel",
+      "reviewedOn": "2026-09-12",
+      "summary": "Strong backup controls and current SOC 2. Residual risk is low.",
+      "answers": {
+        "Q-01": 5,
+        "Q-02": 5,
+        "Q-03": 5,
+        "Q-04": 4,
+        "Q-05": 5,
+        "Q-06": 4,
+        "Q-07": 5,
+        "Q-08": 5
+      }
+    },
+    {
+      "vendorCode": "VND-002",
+      "reviewer": "Alex Kim",
+      "reviewedOn": "2026-10-02",
+      "summary": "MFA gaps on admin tools and delayed critical patching keep residual risk elevated.",
+      "answers": {
+        "Q-01": 2,
+        "Q-02": 1,
+        "Q-03": 2,
+        "Q-04": 1,
+        "Q-05": 2,
+        "Q-06": 1,
+        "Q-07": 2,
+        "Q-08": 1
+      }
+    },
+    {
+      "vendorCode": "VND-003",
+      "reviewer": "Jordan Lee",
+      "reviewedOn": "2026-07-18",
+      "summary": "Solid encryption and assurance; subprocessors need tighter inventory follow-up.",
+      "answers": {
+        "Q-01": 4,
+        "Q-02": 5,
+        "Q-03": 5,
+        "Q-04": 4,
+        "Q-05": 4,
+        "Q-06": 3,
+        "Q-07": 5,
+        "Q-08": 4
+      }
+    },
+    {
+      "vendorCode": "VND-004",
+      "reviewer": "Casey Nguyen",
+      "reviewedOn": "2026-08-22",
+      "summary": "Support staff access and incident SLAs are only partially evidenced.",
+      "answers": {
+        "Q-01": 3,
+        "Q-02": 3,
+        "Q-03": 4,
+        "Q-04": 3,
+        "Q-05": 2,
+        "Q-06": 3,
+        "Q-07": 2,
+        "Q-08": 3
+      }
+    },
+    {
+      "vendorCode": "VND-005",
+      "reviewer": "Sam Rivera",
+      "reviewedOn": "2026-11-05",
+      "summary": "Identity platform meets expectations with current ISO 27001 coverage.",
+      "answers": {
+        "Q-01": 5,
+        "Q-02": 5,
+        "Q-03": 5,
+        "Q-04": 5,
+        "Q-05": 4,
+        "Q-06": 4,
+        "Q-07": 5,
+        "Q-08": 4
+      }
+    }
+  ],
+  "notes": [
+    {
+      "vendorCode": "VND-001",
+      "author": "Morgan Patel",
+      "notedOn": "2026-09-10",
+      "body": "Reviewed SOC 2 Type II ending 2026-06-30. No exceptions material to backup services."
+    },
+    {
+      "vendorCode": "VND-001",
+      "author": "IT Operations",
+      "notedOn": "2026-09-11",
+      "body": "Restore drill completed for the finance share within the 8-hour RTO."
+    },
+    {
+      "vendorCode": "VND-002",
+      "author": "Alex Kim",
+      "notedOn": "2026-10-01",
+      "body": "Vendor committed to MFA on payroll admin by 2027-01-15. Track as a renewal condition."
+    },
+    {
+      "vendorCode": "VND-002",
+      "author": "People Ops",
+      "notedOn": "2026-11-28",
+      "body": "Renewal packet held pending security questionnaire remediation evidence."
+    },
+    {
+      "vendorCode": "VND-003",
+      "author": "Jordan Lee",
+      "notedOn": "2026-07-17",
+      "body": "Subprocessor list missing one regional warehouse analytics partner; requested update."
+    },
+    {
+      "vendorCode": "VND-004",
+      "author": "Casey Nguyen",
+      "notedOn": "2026-08-20",
+      "body": "Onshore/offshore support split documented. Need clearer breach-notification timeline."
+    },
+    {
+      "vendorCode": "VND-005",
+      "author": "Sam Rivera",
+      "notedOn": "2026-11-04",
+      "body": "SSO cutover runbook attached to the engagement folder."
+    },
+    {
+      "vendorCode": "VND-006",
+      "author": "Engineering",
+      "notedOn": "2026-12-01",
+      "body": "Migration off Parcel Logistics API targeted for 2027-Q1; no new review until exit plan lands."
+    }
+  ]
+}

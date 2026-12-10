@@ -3,6 +3,8 @@ import { AppShell } from './layout/AppShell.tsx'
 import { CatalogPage } from './pages/CatalogPage.tsx'
 import { ControlDetailPage } from './pages/ControlDetailPage.tsx'
 import { ControlListPage } from './pages/ControlListPage.tsx'
+import { VendorDetailPage } from './pages/VendorDetailPage.tsx'
+import { VendorListPage } from './pages/VendorListPage.tsx'
 
 const router = createBrowserRouter([
   {
@@ -19,6 +21,16 @@ const router = createBrowserRouter([
         path: 'controls/:code',
         element: <ControlDetailPage />,
         handle: { eyebrow: 'Library', title: 'Control detail' },
+      },
+      {
+        path: 'vendors',
+        element: <VendorListPage />,
+        handle: { eyebrow: 'Third parties', title: 'Vendor risk' },
+      },
+      {
+        path: 'vendors/:code',
+        element: <VendorDetailPage />,
+        handle: { eyebrow: 'Third parties', title: 'Vendor detail' },
       },
       {
         path: 'catalog',

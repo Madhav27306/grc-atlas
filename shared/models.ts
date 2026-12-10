@@ -172,6 +172,149 @@ export function localTodayIso(now = new Date()): string {
   return `${now.getFullYear()}-${month}-${day}`
 }
 
+export const VENDOR_STATUSES = ['active', 'under_review', 'exiting', 'inactive'] as const
+
+export type VendorStatus = (typeof VENDOR_STATUSES)[number]
+
+export const RISK_TIERS = ['low', 'medium', 'high'] as const
+
+export type RiskTier = (typeof RISK_TIERS)[number]
+
+export type QuestionnaireQuestion = {
+  code: string
+  prompt: string
+  category: string
+  weight: number
+  sortOrder: number
+}
+
+export type ReviewAnswer = {
+  questionCode: string
+  rating: number
+  weight: number
+  prompt: string
+  category: string
+}
+
+export type VendorReview = {
+  id: number
+  vendorCode: string
+  reviewer: string
+  reviewedOn: string
+  score: number
+  tier: RiskTier
+  summary: string
+  answers: ReviewAnswer[]
+}
+
+export type DueDiligenceNote = {
+  id: number
+  vendorCode: string
+  author: string
+  notedOn: string
+  body: string
+}
+
+export type VendorSummary = {
+  code: string
+  name: string
+  service: string
+  owner: string
+  status: VendorStatus
+  renewalDue: string
+  website: string
+  renewalOverdue: boolean
+  latestScore: number | null
+  latestTier: RiskTier | null
+  latestReviewedOn: string | null
+  reviewCount: number
+  noteCount: number
+}
+
+export type VendorDetail = VendorSummary & {
+  reviews: VendorReview[]
+  notes: DueDiligenceNote[]
+  questionnaire: QuestionnaireQuestion[]
+}
+
+export type VendorListResult = {
+  stats: VendorStats
+  vendors: VendorSummary[]
+}
+
+export type VendorStats = {
+  vendors: number
+  reviews: number
+  notes: number
+  questions: number
+  renewalOverdue: number
+  tierLow: number
+  tierMedium: number
+  tierHigh: number
+  unreviewed: number
+}
+
+export function isVendorStatus(value: unknown): value is VendorStatus {
+  return typeof value === 'string' && (VENDOR_STATUSES as readonly string[]).includes(value)
+}
+
+export function isRiskTier(value: unknown): value is RiskTier {
+  return typeof value === 'string' && (RISK_TIERS as readonly string[]).includes(value)
+}
+
+export function vendorStatusLabel(status: VendorStatus): string {
+  switch (status) {
+    case 'active':
+      return 'Active'
+    case 'under_review':
+      return 'Under review'
+    case 'exiting':
+      return 'Exiting'
+    case 'inactive':
+      return 'Inactive'
+  }
+}
+
+export function riskTierLabel(tier: RiskTier): string {
+  switch (tier) {
+    case 'low':
+      return 'Low risk'
+    case 'medium':
+      return 'Medium risk'
+    case 'high':
+      return 'High risk'
+  }
+}
+
+/** Weighted score 0–100 from ratings 0–5. Tier: low ≥80, medium ≥50, else high. */
+export function scoreVendorAnswers(
+  answers: ReadonlyArray<{ rating: number; weight: number }>,
+): { score: number; tier: RiskTier } {
+  if (answers.length === 0) {
+    throw new Error('At least one questionnaire answer is required.')
+  }
+  let weightTotal = 0
+  let earned = 0
+  for (const answer of answers) {
+    if (!Number.isInteger(answer.rating) || answer.rating < 0 || answer.rating > 5) {
+      throw new Error('Each rating must be an integer from 0 to 5.')
+    }
+    if (!(answer.weight > 0)) {
+      throw new Error('Each question weight must be greater than zero.')
+    }
+    weightTotal += answer.weight
+    earned += (answer.rating / 5) * answer.weight
+  }
+  const score = Math.round((1000 * earned) / weightTotal) / 10
+  return { score, tier: tierFromScore(score) }
+}
+
+export function tierFromScore(score: number): RiskTier {
+  if (score >= 80) return 'low'
+  if (score >= 50) return 'medium'
+  return 'high'
+}
+
 const FUNCTION_ORDER = ['GV', 'ID', 'PR', 'DE', 'RS', 'RC'] as const
 
 export type ControlGroup = {
