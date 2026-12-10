@@ -16,6 +16,15 @@ import {
   type ApiResult,
 } from './api.ts'
 import {
+  changeRemediationStatus,
+  createRemediation,
+  deleteRemediation,
+  getDashboard,
+  getRemediation,
+  listRemediations,
+  updateRemediation,
+} from './remediations.ts'
+import {
   createDueDiligenceNote,
   createVendor,
   createVendorReview,
@@ -87,6 +96,8 @@ async function route(req: IncomingMessage, url: URL): Promise<RouteResult> {
   const vendorNotes = /^\/api\/vendors\/([A-Za-z0-9-]+)\/notes$/.exec(url.pathname)
   const review = /^\/api\/reviews\/(\d+)$/.exec(url.pathname)
   const note = /^\/api\/notes\/(\d+)$/.exec(url.pathname)
+  const remediation = /^\/api\/remediations\/([A-Za-z0-9-]+)$/.exec(url.pathname)
+  const remediationStatus = /^\/api\/remediations\/([A-Za-z0-9-]+)\/status$/.exec(url.pathname)
 
   if (method === 'GET' && url.pathname === '/api/controls') return listControls(url.searchParams.get('framework'))
   if (method === 'GET' && control?.[1]) return getControl(control[1])
@@ -130,6 +141,16 @@ async function route(req: IncomingMessage, url: URL): Promise<RouteResult> {
   if (method === 'POST' && vendorNotes?.[1]) return createDueDiligenceNote(vendorNotes[1], await readBody(req))
   if (method === 'PUT' && note?.[1]) return updateDueDiligenceNote(Number(note[1]), await readBody(req))
   if (method === 'DELETE' && note?.[1]) return deleteDueDiligenceNote(Number(note[1]))
+
+  if (method === 'GET' && url.pathname === '/api/dashboard') return getDashboard()
+  if (method === 'GET' && url.pathname === '/api/remediations') return listRemediations()
+  if (method === 'POST' && url.pathname === '/api/remediations') return createRemediation(await readBody(req))
+  if (method === 'GET' && remediation?.[1]) return getRemediation(remediation[1])
+  if (method === 'PUT' && remediation?.[1]) return updateRemediation(remediation[1], await readBody(req))
+  if (method === 'POST' && remediationStatus?.[1]) {
+    return changeRemediationStatus(remediationStatus[1], await readBody(req))
+  }
+  if (method === 'DELETE' && remediation?.[1]) return deleteRemediation(remediation[1])
 
   if (method === 'GET') return { ok: false, status: 404, error: 'Unknown catalog endpoint.' }
   if (['POST', 'PUT', 'DELETE'].includes(method)) {

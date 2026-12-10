@@ -513,6 +513,134 @@ button.danger {
   align-items: stretch;
 }
 
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dash-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.dash-card-alert {
+  border-color: #f0c2b0;
+  background: #fff7f3;
+}
+
+.dash-card h2 {
+  margin-bottom: 14px;
+  font-size: 1.15rem;
+}
+
+.dash-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-counts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.dash-counts strong {
+  color: var(--ink);
+}
+
+.dash-footnote {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dash-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.alert-panel {
+  border-color: #f0c2b0;
+  background: #fff7f3;
+}
+
+.remediation-row {
+  grid-template-columns: 92px minmax(0, 1fr) 140px minmax(140px, 200px);
+}
+
+.severity {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.severity-critical,
+.severity-high {
+  background: #fee2e2;
+  color: var(--warn);
+}
+
+.severity-medium {
+  background: #ffedd5;
+  color: var(--review);
+}
+
+.severity-low {
+  background: #eef2f4;
+  color: #3f4c57;
+}
+
+.status-remediation-open,
+.status-remediation-in_progress {
+  background: #dbeafe;
+  color: var(--progress);
+}
+
+.status-remediation-blocked {
+  background: #fee2e2;
+  color: var(--warn);
+}
+
+.status-remediation-resolved {
+  background: #dcfce7;
+  color: var(--ok);
+}
+
+.status-remediation-accepted {
+  background: #eef2f4;
+  color: #3f4c57;
+}
+
+.history-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.history-item + .history-item {
+  margin-top: 8px;
+}
+
 .group {
   padding-top: 8px;
 }
@@ -763,7 +891,8 @@ button.danger {
   .facts,
   .facts-four,
   .pair,
-  .record-form {
+  .record-form,
+  .dashboard-grid {
     grid-template-columns: 1fr;
   }
 

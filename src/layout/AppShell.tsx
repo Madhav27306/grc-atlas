@@ -7,7 +7,9 @@ type RouteHandle = {
 }
 
 const links = [
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/controls', label: 'Controls' },
+  { to: '/remediations', label: 'Remediations' },
   { to: '/vendors', label: 'Vendors' },
   { to: '/catalog', label: 'Catalog' },
 ]
@@ -32,7 +34,7 @@ export function AppShell() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <Link className="brand" to="/controls">
+        <Link className="brand" to="/dashboard">
           <span className="mark" aria-hidden="true">
             G
           </span>

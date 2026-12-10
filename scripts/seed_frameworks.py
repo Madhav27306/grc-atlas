@@ -16,6 +16,8 @@ STATUSES = {"not_started", "in_progress", "implemented", "needs_review"}
 ASSESSMENT_RESULTS = {"pass", "fail", "partial", "not_tested"}
 EVIDENCE_TYPES = {"file", "link"}
 VENDOR_STATUSES = {"active", "under_review", "exiting", "inactive"}
+REMEDIATION_SEVERITIES = {"critical", "high", "medium", "low"}
+REMEDIATION_STATUSES = {"open", "in_progress", "blocked", "resolved", "accepted"}
 
 
 def load_library(path: Path) -> list[dict[str, object]]:
@@ -41,6 +43,14 @@ def load_vendors(path: Path) -> dict[str, object]:
         if not isinstance(payload.get(key), list):
             raise ValueError(f"vendors seed missing {key} list")
     return payload
+
+
+def load_remediations(path: Path) -> list[dict[str, object]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    remediations = payload.get("remediations")
+    if not isinstance(remediations, list) or len(remediations) == 0:
+        raise ValueError("remediations seed is empty")
+    return remediations
 
 
 def require_iso_date(value: str, label: str) -> str:
@@ -76,6 +86,7 @@ def seed() -> None:
     vendors = vendors_payload["vendors"]
     reviews = vendors_payload["reviews"]
     notes = vendors_payload["notes"]
+    remediations = load_remediations(SOURCE / "remediations.json")
     assert isinstance(questions, list) and isinstance(vendors, list)
     assert isinstance(reviews, list) and isinstance(notes, list)
 
@@ -166,6 +177,11 @@ def seed() -> None:
                 "INSERT INTO assessments (control_code, result, assessor, assessed_on) VALUES (?, ?, ?, ?)",
                 (control_code, result, assessor, assessed_on),
             )
+
+        assessment_lookup: dict[tuple[str, str], int] = {}
+        for row in connection.execute("SELECT id, control_code, assessed_on FROM assessments"):
+            assessment_id, control_code, assessed_on = row
+            assessment_lookup[(str(control_code), str(assessed_on))] = int(assessment_id)
 
         for evidence in evidence_rows:
             if not isinstance(evidence, dict):
@@ -296,6 +312,98 @@ def seed() -> None:
                 (vendor_code, author, noted_on, body),
             )
 
+        history_count = 0
+        seen_remediations: set[str] = set()
+        for remediation in remediations:
+            if not isinstance(remediation, dict):
+                raise ValueError("remediation must be an object")
+            code = str(remediation["code"])
+            control_code = str(remediation["controlCode"])
+            severity = str(remediation["severity"])
+            status = str(remediation["status"])
+            owner = str(remediation["owner"]).strip()
+            title = str(remediation["title"]).strip()
+            summary = str(remediation["summary"]).strip()
+            due_date = require_iso_date(str(remediation["dueDate"]), f"{code} due date")
+            created_on = require_iso_date(str(remediation["createdOn"]), f"{code} created date")
+            history = remediation.get("history")
+            if code in seen_remediations:
+                raise ValueError(f"duplicate remediation {code}")
+            if control_code not in seen_controls:
+                raise ValueError(f"{code} references unknown control {control_code}")
+            if severity not in REMEDIATION_SEVERITIES:
+                raise ValueError(f"{code} has unknown severity {severity}")
+            if status not in REMEDIATION_STATUSES:
+                raise ValueError(f"{code} has unknown status {status}")
+            if owner == "" or title == "" or summary == "":
+                raise ValueError(f"{code} is incomplete")
+            if not isinstance(history, list) or len(history) == 0:
+                raise ValueError(f"{code} needs status history")
+
+            assessment_id = None
+            assessment_control = remediation.get("assessmentControlCode")
+            assessment_date = remediation.get("assessmentDate")
+            if assessment_control is not None or assessment_date is not None:
+                if not isinstance(assessment_control, str) or not isinstance(assessment_date, str):
+                    raise ValueError(f"{code} assessment reference is incomplete")
+                key = (assessment_control, require_iso_date(assessment_date, f"{code} assessment date"))
+                assessment_id = assessment_lookup.get(key)
+                if assessment_id is None:
+                    raise ValueError(f"{code} references unknown assessment {key}")
+
+            seen_remediations.add(code)
+            connection.execute(
+                """
+                INSERT INTO remediations
+                  (code, title, summary, control_code, assessment_id, severity, owner, due_date, status, created_on)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    code,
+                    title,
+                    summary,
+                    control_code,
+                    assessment_id,
+                    severity,
+                    owner,
+                    due_date,
+                    status,
+                    created_on,
+                ),
+            )
+
+            previous_status: str | None = None
+            for entry in history:
+                if not isinstance(entry, dict):
+                    raise ValueError(f"{code} history entry must be an object")
+                from_status = entry.get("fromStatus")
+                to_status = str(entry["toStatus"])
+                changed_by = str(entry["changedBy"]).strip()
+                changed_on = require_iso_date(str(entry["changedOn"]), f"{code} history date")
+                note = str(entry.get("note", "")).strip()
+                if from_status is not None:
+                    from_status = str(from_status)
+                    if from_status not in REMEDIATION_STATUSES:
+                        raise ValueError(f"{code} history has unknown fromStatus")
+                if to_status not in REMEDIATION_STATUSES:
+                    raise ValueError(f"{code} history has unknown toStatus")
+                if changed_by == "":
+                    raise ValueError(f"{code} history needs changedBy")
+                if from_status != previous_status:
+                    raise ValueError(f"{code} history fromStatus does not follow prior status")
+                connection.execute(
+                    """
+                    INSERT INTO remediation_status_history
+                      (remediation_code, from_status, to_status, changed_on, changed_by, note)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (code, from_status, to_status, changed_on, changed_by, note),
+                )
+                previous_status = to_status
+                history_count += 1
+            if previous_status != status:
+                raise ValueError(f"{code} final history status does not match current status")
+
         connection.commit()
         counts = connection.execute(
             """
@@ -313,7 +421,9 @@ def seed() -> None:
               (SELECT COUNT(*) FROM vendors),
               (SELECT COUNT(*) FROM vendor_reviews),
               (SELECT COUNT(*) FROM vendor_review_answers),
-              (SELECT COUNT(*) FROM due_diligence_notes)
+              (SELECT COUNT(*) FROM due_diligence_notes),
+              (SELECT COUNT(*) FROM remediations),
+              (SELECT COUNT(*) FROM remediation_status_history)
             """
         ).fetchone()
     finally:
@@ -334,6 +444,8 @@ def seed() -> None:
         len(reviews),
         answer_count,
         len(notes),
+        len(remediations),
+        history_count,
     )
     if counts != expected:
         raise SystemExit(f"unexpected row counts: {counts} expected {expected}")
@@ -345,6 +457,7 @@ def seed() -> None:
     print(f"Seeded evidence: {counts[8]}")
     print(f"Seeded vendor questionnaire: {counts[9]} questions")
     print(f"Seeded vendors: {counts[10]} vendors, {counts[11]} reviews, {counts[13]} notes")
+    print(f"Seeded remediations: {counts[14]} items, {counts[15]} status history rows")
     print(f"Database: {DB_PATH.relative_to(ROOT)}")
 
 

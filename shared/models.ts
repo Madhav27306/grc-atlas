@@ -315,6 +315,117 @@ export function tierFromScore(score: number): RiskTier {
   return 'high'
 }
 
+export const REMEDIATION_SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
+
+export type RemediationSeverity = (typeof REMEDIATION_SEVERITIES)[number]
+
+export const REMEDIATION_STATUSES = ['open', 'in_progress', 'blocked', 'resolved', 'accepted'] as const
+
+export type RemediationStatus = (typeof REMEDIATION_STATUSES)[number]
+
+export const OPEN_REMEDIATION_STATUSES: readonly RemediationStatus[] = ['open', 'in_progress', 'blocked']
+
+export type RemediationStatusChange = {
+  id: number
+  remediationCode: string
+  fromStatus: RemediationStatus | null
+  toStatus: RemediationStatus
+  changedOn: string
+  changedBy: string
+  note: string
+}
+
+export type RemediationItem = {
+  code: string
+  title: string
+  summary: string
+  controlCode: string
+  controlTitle: string
+  assessmentId: number | null
+  assessmentResult: AssessmentResult | null
+  assessmentDate: string | null
+  severity: RemediationSeverity
+  owner: string
+  dueDate: string
+  status: RemediationStatus
+  createdOn: string
+  overdue: boolean
+  history: RemediationStatusChange[]
+}
+
+export type RemediationListResult = {
+  stats: RemediationStats
+  remediations: RemediationItem[]
+}
+
+export type RemediationStats = {
+  total: number
+  open: number
+  overdue: number
+  resolved: number
+  accepted: number
+  bySeverity: Record<RemediationSeverity, number>
+}
+
+export type DashboardSummary = {
+  generatedOn: string
+  controlsByStatus: Record<ControlStatus, number>
+  staleControls: number
+  remediations: {
+    total: number
+    open: number
+    overdue: number
+    resolved: number
+    accepted: number
+  }
+  vendorsByTier: {
+    low: number
+    medium: number
+    high: number
+    unreviewed: number
+  }
+}
+
+export function isRemediationSeverity(value: unknown): value is RemediationSeverity {
+  return typeof value === 'string' && (REMEDIATION_SEVERITIES as readonly string[]).includes(value)
+}
+
+export function isRemediationStatus(value: unknown): value is RemediationStatus {
+  return typeof value === 'string' && (REMEDIATION_STATUSES as readonly string[]).includes(value)
+}
+
+export function isOpenRemediationStatus(status: RemediationStatus): boolean {
+  return (OPEN_REMEDIATION_STATUSES as readonly string[]).includes(status)
+}
+
+export function remediationSeverityLabel(severity: RemediationSeverity): string {
+  switch (severity) {
+    case 'critical':
+      return 'Critical'
+    case 'high':
+      return 'High'
+    case 'medium':
+      return 'Medium'
+    case 'low':
+      return 'Low'
+  }
+}
+
+export function remediationStatusLabel(status: RemediationStatus): string {
+  switch (status) {
+    case 'open':
+      return 'Open'
+    case 'in_progress':
+      return 'In progress'
+    case 'blocked':
+      return 'Blocked'
+    case 'resolved':
+      return 'Resolved'
+    case 'accepted':
+      return 'Accepted'
+  }
+}
+
 const FUNCTION_ORDER = ['GV', 'ID', 'PR', 'DE', 'RS', 'RC'] as const
 
 export type ControlGroup = {

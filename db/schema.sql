@@ -1,4 +1,4 @@
--- GRC Atlas phase 1–3. Local SQLite catalog, control library, assessments, evidence, and vendor risk.
+-- GRC Atlas phase 1–4. Local SQLite catalog, control library, assessments, evidence, vendor risk, and remediations.
 -- NIST rows hold public-domain CSF 2.0 identifiers and short outcomes.
 -- CIS rows hold short titles plus original Atlas summaries, not the publication's descriptions.
 
@@ -126,3 +126,32 @@ CREATE TABLE due_diligence_notes (
 );
 
 CREATE INDEX due_diligence_notes_vendor_code_idx ON due_diligence_notes (vendor_code);
+
+CREATE TABLE remediations (
+  code TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  control_code TEXT NOT NULL REFERENCES controls (code),
+  assessment_id INTEGER REFERENCES assessments (id) ON DELETE SET NULL,
+  severity TEXT NOT NULL CHECK (severity IN ('critical', 'high', 'medium', 'low')),
+  owner TEXT NOT NULL,
+  due_date TEXT NOT NULL CHECK (due_date GLOB '????-??-??'),
+  status TEXT NOT NULL CHECK (status IN ('open', 'in_progress', 'blocked', 'resolved', 'accepted')),
+  created_on TEXT NOT NULL CHECK (created_on GLOB '????-??-??')
+);
+
+CREATE INDEX remediations_control_code_idx ON remediations (control_code);
+CREATE INDEX remediations_status_idx ON remediations (status);
+CREATE INDEX remediations_due_date_idx ON remediations (due_date);
+
+CREATE TABLE remediation_status_history (
+  id INTEGER PRIMARY KEY,
+  remediation_code TEXT NOT NULL REFERENCES remediations (code) ON DELETE CASCADE,
+  from_status TEXT CHECK (from_status IS NULL OR from_status IN ('open', 'in_progress', 'blocked', 'resolved', 'accepted')),
+  to_status TEXT NOT NULL CHECK (to_status IN ('open', 'in_progress', 'blocked', 'resolved', 'accepted')),
+  changed_on TEXT NOT NULL CHECK (changed_on GLOB '????-??-??'),
+  changed_by TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX remediation_status_history_code_idx ON remediation_status_history (remediation_code);

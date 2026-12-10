@@ -1,0 +1,229 @@
+{
+  "remediations": [
+    {
+      "code": "REM-001",
+      "title": "Replace unsupported software under exception",
+      "summary": "Close or formally re-approve unsupported titles flagged by the CTL-004 fail result.",
+      "controlCode": "CTL-004",
+      "assessmentControlCode": "CTL-004",
+      "assessmentDate": "2026-10-20",
+      "severity": "high",
+      "owner": "IT Operations",
+      "dueDate": "2026-11-15",
+      "status": "in_progress",
+      "createdOn": "2026-10-21",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-10-21",
+          "changedBy": "Sam Rivera",
+          "note": "Opened from the failed supported-software assessment."
+        },
+        {
+          "fromStatus": "open",
+          "toStatus": "in_progress",
+          "changedOn": "2026-10-25",
+          "changedBy": "IT Operations",
+          "note": "Inventory of unsupported titles underway."
+        }
+      ]
+    },
+    {
+      "code": "REM-002",
+      "title": "Complete unauthorized asset response playbook",
+      "summary": "Finish the quarantine workflow gaps that left CTL-002 only partially effective.",
+      "controlCode": "CTL-002",
+      "assessmentControlCode": "CTL-002",
+      "assessmentDate": "2026-09-05",
+      "severity": "medium",
+      "owner": "IT Operations",
+      "dueDate": "2027-01-15",
+      "status": "open",
+      "createdOn": "2026-09-06",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-09-06",
+          "changedBy": "Alex Kim",
+          "note": "Opened from partial asset-response assessment."
+        }
+      ]
+    },
+    {
+      "code": "REM-003",
+      "title": "Evidence transit encryption for critical paths",
+      "summary": "Collect missing TLS evidence for the paths marked partial under CTL-008.",
+      "controlCode": "CTL-008",
+      "assessmentControlCode": "CTL-008",
+      "assessmentDate": "2026-08-01",
+      "severity": "medium",
+      "owner": "Security Engineering",
+      "dueDate": "2026-12-01",
+      "status": "blocked",
+      "createdOn": "2026-08-02",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-08-02",
+          "changedBy": "Morgan Patel",
+          "note": "Opened from partial encryption-in-transit assessment."
+        },
+        {
+          "fromStatus": "open",
+          "toStatus": "in_progress",
+          "changedOn": "2026-08-20",
+          "changedBy": "Security Engineering",
+          "note": "Architecture review started."
+        },
+        {
+          "fromStatus": "in_progress",
+          "toStatus": "blocked",
+          "changedOn": "2026-11-10",
+          "changedBy": "Security Engineering",
+          "note": "Waiting on vendor certificate inventory export."
+        }
+      ]
+    },
+    {
+      "code": "REM-004",
+      "title": "Schedule vulnerability management test",
+      "summary": "Run the deferred CTL-013 test cycle and record results.",
+      "controlCode": "CTL-013",
+      "assessmentControlCode": "CTL-013",
+      "assessmentDate": "2026-09-30",
+      "severity": "high",
+      "owner": "Security Engineering",
+      "dueDate": "2026-11-30",
+      "status": "open",
+      "createdOn": "2026-10-01",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-10-01",
+          "changedBy": "Casey Nguyen",
+          "note": "Opened because the control was marked not tested."
+        }
+      ]
+    },
+    {
+      "code": "REM-005",
+      "title": "Close incident response runbook gaps",
+      "summary": "Address the fail findings on notification timelines for CTL-020.",
+      "controlCode": "CTL-020",
+      "assessmentControlCode": "CTL-020",
+      "assessmentDate": "2026-11-15",
+      "severity": "critical",
+      "owner": "Security Engineering",
+      "dueDate": "2026-12-05",
+      "status": "in_progress",
+      "createdOn": "2026-11-16",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-11-16",
+          "changedBy": "Alex Kim",
+          "note": "Opened from failed incident-response assessment."
+        },
+        {
+          "fromStatus": "open",
+          "toStatus": "in_progress",
+          "changedOn": "2026-11-20",
+          "changedBy": "Security Engineering",
+          "note": "Drafting revised notification SLAs."
+        }
+      ]
+    },
+    {
+      "code": "REM-006",
+      "title": "Document restore test for recovery objectives",
+      "summary": "Finish the missing restore evidence that left CTL-022 partial.",
+      "controlCode": "CTL-022",
+      "assessmentControlCode": "CTL-022",
+      "assessmentDate": "2026-10-08",
+      "severity": "medium",
+      "owner": "IT Operations",
+      "dueDate": "2027-02-28",
+      "status": "resolved",
+      "createdOn": "2026-10-09",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-10-09",
+          "changedBy": "Sam Rivera",
+          "note": "Opened from partial backup/restore assessment."
+        },
+        {
+          "fromStatus": "open",
+          "toStatus": "in_progress",
+          "changedOn": "2026-10-20",
+          "changedBy": "IT Operations",
+          "note": "Restore drill scheduled."
+        },
+        {
+          "fromStatus": "in_progress",
+          "toStatus": "resolved",
+          "changedOn": "2026-11-18",
+          "changedBy": "IT Operations",
+          "note": "Restore test log attached and control re-checked."
+        }
+      ]
+    },
+    {
+      "code": "REM-007",
+      "title": "Accept residual risk on legacy payroll connector",
+      "summary": "Formal risk acceptance while the Harbor HR remediation proceeds outside Atlas.",
+      "controlCode": "CTL-005",
+      "assessmentControlCode": null,
+      "assessmentDate": null,
+      "severity": "low",
+      "owner": "Data Protection",
+      "dueDate": "2027-03-01",
+      "status": "accepted",
+      "createdOn": "2026-11-01",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-11-01",
+          "changedBy": "Data Protection",
+          "note": "Opened after classification register review."
+        },
+        {
+          "fromStatus": "open",
+          "toStatus": "accepted",
+          "changedOn": "2026-11-12",
+          "changedBy": "GRC",
+          "note": "Accepted through 2027-03-01 with compensating monitoring."
+        }
+      ]
+    },
+    {
+      "code": "REM-008",
+      "title": "Fix logging coverage holes for critical apps",
+      "summary": "Extend SIEM onboarding for apps still missing from the CTL-014 evidence set.",
+      "controlCode": "CTL-014",
+      "assessmentControlCode": "CTL-014",
+      "assessmentDate": "2026-11-02",
+      "severity": "high",
+      "owner": "Security Engineering",
+      "dueDate": "2027-01-31",
+      "status": "open",
+      "createdOn": "2026-11-03",
+      "history": [
+        {
+          "fromStatus": null,
+          "toStatus": "open",
+          "changedOn": "2026-11-03",
+          "changedBy": "Jordan Lee",
+          "note": "Opened after the latest logging assessment pass still showed coverage gaps."
+        }
+      ]
+    }
+  ]
+}
